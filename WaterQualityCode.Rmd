@@ -1,0 +1,761 @@
+---
+title: "Water Quality Code"
+author: "Kaitlyn Kukula"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r libraries, message = FALSE, include = FALSE}
+
+library(moments) #package for skewness
+library(knitr) #package for making tables (kable)
+library(tidyverse) #multiple packages for data wrangling
+library(gt) # a package to make tables
+library(lubridate) # a package to manipulate dates
+library(ggplot2)
+library(readxl)
+library(dataRetrieval)
+library(moments)
+install.packages(c("performance", "see"))
+library(performance)
+library(emmeans)
+library(GGally)
+library(lmtest)
+library(car)
+
+install.packages('curl')
+
+```
+
+```{r}
+
+rm(list=ls())
+
+```
+
+```{r plot_theme, echo = FALSE, include = FALSE}
+
+# Create plot theme
+kukulagoh_theme <- theme_classic() +
+  theme(plot.title = element_text(size = 11, hjust = 0.5, face = "bold"), #Adjust title
+        plot.subtitle = element_text(size = 10, hjust = 0.5),
+        axis.text.x = element_text(size = 9), # Adjust x-axis values
+        axis.text.y = element_text(size = 9), # Adjust y-axis values
+        axis.title.x = element_text(size = 10.5), # Adjust x-axis title
+        axis.title.y = element_text(size = 10.5), # Adjust y-axis title
+        legend.position = "bottom", # Define legend position
+        legend.text = element_text(size = 9), # Define legend entry sizes
+        legend.title = element_text(size = 9)) # Define legend name sizes
+
+# Set theme globally
+theme_set(kukulagoh_theme)
+
+# Summ stats function for Se
+summ_fun <- function(d) d |>
+  summarise(n        = n(),
+            mean     = mean(se),
+            sd       = sd(se),
+            median   = median(se),
+            IQR      = IQR(se),
+            min      = min(se),
+            max      = max(se),
+            skewness = skewness(se),
+            .groups = "drop")
+
+log_summ_fun <- function(d) d |>
+  summarise(n        = n(),
+            mean     = mean(log_se),
+            sd       = sd(log_se),
+            median   = median(log_se),
+            IQR      = IQR(log_se),
+            min      = min(log_se),
+            max      = max(log_se),
+            skewness = skewness(log_se),
+            .groups = "drop")
+
+```
+
+## Importing Dataset
+
+TLDR (written by KAK): These data represent a comprehensive study combining biological Selenium (Se) accumulation in a variety of organisms across trophic levels and chemical characterisation of water and sediment in the Kootenai River of Montana. Samples were collected from three semi-annual sampling events (Fall 2020, Spring 2021, and Fall 2021). 
+
+Data availability: https://www.sciencebase.gov/catalog/item/62881e4dd34e4fef2ec3c334
+
+Summary (written by USGS): This dataset includes analyses of selenium (Se) in water, sediment, periphyton, and benthic invertebrate and fish tissues from the Kootenai River in Idaho and Montana. The samples were collected as part of a study intended to evaluate selenium distribution and bioaccumulation in the aquatic food webs of the Kootenai River. This dataset includes complete food web sample results from our first three semi-annual sampling events (fall 2020, spring 2021, and fall 2021), in addition to more limited data from September 2018-2023 (mainly water sample results). Samples were collected from four sites on the Kootenai River between Libby Dam, Montana, and the border between Idaho, USA, and British Columbia, Canada. Sites were located at about 1, 81, 105, and 185 kilometers (km) downstream from Libby Dam. An additional comparison sampling site was on Lake Creek, near Troy, Montana.
+
+The water samples were analyzed for dissolved Se and Se species, including selenite, selenate, selenocyanate, methylseleninic acid, selenomethionine, and unknown Se species. Sediment samples were collected by scooping from depositional areas in shallow, quiescent water near the river edge. Sediment samples were sieved (63 micron pore size Nitex fabric) and analyzed for Se. Three types of periphyton and suspended particulates were sampled: periphyton scraped from rocks (PRS), periphyton grown on glass microscope slides (PSL), and suspended particulate material on flow-through filters (SPM). For invertebrates, whole-body tissues were analyzed from 43 distinct benthic invertebrate taxa, and multiple tissues were additionally analyzed for one taxon, the western pearlshell mussel, Margaritifera falcata. Five fish species were targeted for repeat sampling: mountain whitefish (Prosopium williamsoni), rainbow trout (Oncorhynchus mykiss), slimy sculpin (Cottus cognatus), redside shiner (Richardsonius balteatus), and northern pikeminnow (Ptychocheilus oregonensis). Occasional samples were also obtained from 4 additional species: kokanee (Oncorhynchus nerka), brown trout (Salmo trutta), longnose sucker (Catostomus catostomus), and largescale sucker (Catostomus macrocheilus). Fish were sometimes analyzed for whole body selenium concentrations, or dissected for separate analyses of muscle, liver, egg-ovary tissues, and the carcass (everything leftover after the other tissues were removed). The specific tissue samples removed and analyzed varied by the sex and size of the fish, sampling event, and specific objectives. The total sample counts included in this dataset are 292 water sample results from 83 water samples, 27 sediment results, 114 periphyton results, 343 benthic invertebrate results, and 1,448 fish tissue results from 524 individual fish. Most analyses in the present dataset were for selenium with some additional analyses of mercury (Hg).
+
+## Bio Stuff
+
+```{r bio_dataset}
+
+# Importing raw dataset
+#bio_raw <- read.csv("~/KukulaGoh710Project/Data/Raw/USGS_Se_Raw_Bio_Data.csv", skip = 1)
+bio_raw <- read.csv("Data/Raw/USGS_Se_Raw_Bio_Data.csv", skip = 1)
+
+# Data wrangling
+bio_processed <- bio_raw %>%
+  janitor::clean_names() %>% 
+  separate_wider_delim(datetime_collected_start, delim = " ", names = c("date", "time")) %>% 
+  mutate(date = mdy(date)) %>% 
+  select(usgs_universal_id:date, organism_length_mm:remarks)
+
+unique(bio_processed$sample_matrix)
+
+# I think this is what it is but might want to double check, i couldn't find these exact codes in the metadata but it did mention that they tested different tissues 
+
+# EGG = Ovaries + eggs, MSC = muscle, LVR = liver, CAR = carcass, WB = whole body, TST =  Testes
+
+```
+
+
+## Water Stuff
+
+### Datasets
+
+```{r water_dataset}
+
+# Importing raw datasets
+water_raw <- read_csv("Data/Raw/USGS_Se_Raw_Water_Data.csv", skip = 1) %>% 
+  janitor::clean_names()
+
+# Import location data
+location_dict <- read_excel("Data/Raw/USGS_All_Data_Tables.xlsx",
+    sheet = "Table2_Site-Dictionary",
+    skip = 1) %>% 
+  janitor::clean_names()
+
+# Initial data wrangling
+
+sediment_holder <- bio_processed %>%
+  filter(simplified_sample_type == "sediment",
+         results_calculation != "average") %>%
+  select(usgs_universal_id:site_id, date, analyte, results_calculation, result_value_mg_kg) %>%
+  mutate(analyte = case_when(analyte == "Se" ~ "Se(part)"),
+         site_id = case_when(site_id == "KR13D" ~ "KR13",
+                             .default = site_id))
+
+water_processed <- water_raw %>%
+  mutate(date = mdy(sample_date)) %>%            # format dates
+  filter(sample_type == "Environmental",
+         analyte != "Hg") %>%           
+  left_join(location_dict, by = "site_id") %>%   # join lat/long data
+  select(date, usgs_site_number, site_name,      # select relevant columns
+        site_id, sample_type:qualifiers, 
+        latitude, longitude) %>% 
+  mutate(usgs_site_number = case_when(usgs_site_number == "12307750" ~ "12309500",
+                                      usgs_site_number == "12303500" ~ "12304500",
+                                      usgs_site_number == "12301919" ~ "12301933",
+                                      .default = usgs_site_number))
+
+```
+
+The original dataset contained three USGS sites that did not contain any gauge data (12307750, 12304500, and 12301933). These three sites were matched to the next closest USGS gauge station with at least discharge data available.
+
+Qualifiers:
+U - Result is < MDL
+J - > MDL but < MRL
+Z - idk but I think its okay to overlook it
+
+
+Daily data
+00060: Discharge
+00065: Gage height
+00010: Water temperature [degC]
+00400: pH
+00095: specific conductance [uS/cm]
+
+Continuous data
+00300: dissolve oxygen [mg/L]
+32321: Pycocyanin relative fluorescence [RFU]
+63680: turbidity
+32315: Chlorophyll relative fluorescence [RFU]
+
+### Use this code chunk if you want to bypass pulling USGS data
+
+```{r water_se_final}
+
+# water_se <- read.csv("~/KukulaGoh710Project/Data/Processed/water_dataset_processed.csv")
+
+```
+
+```{r usgs_continuous_data_function, eval = FALSE}
+
+#Create df of unique sites and dates
+continuous_fcn_df <- water_processed %>% 
+  filter(sample_type != "Se(part)") %>% 
+  distinct(usgs_site_number, date) %>% 
+  mutate(usgs_site_number_full = paste0("USGS-", usgs_site_number)) %>% 
+  select(usgs_site_number_full, usgs_site_number, date) 
+
+ 
+#Function to pull gage height (00065) 
+cont_gage_fcn <- function(usgs_site_number_full, date) {
+  
+tryCatch({
+ gage <- read_waterdata_continuous(
+    monitoring_location_id = usgs_site_number_full,
+    parameter_code = "00065",
+    time = as.POSIXct(c(date, date+1), tzone = "America/New_York"),
+    properties = "value")  %>% 
+   summarise(gage = (mean(value)))
+ 
+ return(as.numeric(gage))},
+ 
+ error = function(e) {
+    message(paste("Failed to retrieve site:", usgs_site_number_full))
+    return(NULL)
+  })
+    
+}
+
+continuous_fcn_df <- continuous_fcn_df %>% 
+  mutate(gage = map2(usgs_site_number_full, date, cont_gage_fcn)) 
+
+
+#Function to pull discharge (00060)
+cont_discharge_fcn <- function(usgs_site_number_full, date) {
+
+tryCatch({
+ discharge <- read_waterdata_continuous(
+    monitoring_location_id = usgs_site_number_full,
+    parameter_code = "00060",
+    time = as.POSIXct(c(date, date+1), tzone = "America/New_York"),
+    properties = "value")  %>%
+   summarise(discharge = (mean(value)))
+
+ return(as.numeric(discharge))},
+
+ error = function(e) {
+    message(paste("Failed to retrieve site:", usgs_site_number_full))
+    return(NULL)
+  })
+
+}
+
+continuous_fcn_df <- continuous_fcn_df %>%
+  mutate(discharge = map2(usgs_site_number_full, date, cont_discharge_fcn))
+
+
+#Function to pull pH (00400)
+cont_pH_fcn <- function(usgs_site_number_full, date) {
+
+tryCatch({
+ pH <- read_waterdata_continuous(
+    monitoring_location_id = usgs_site_number_full,
+    parameter_code = "00400",
+    time = as.POSIXct(c(date, date+1), tzone = "America/New_York"),
+    properties = "value")  %>%
+   summarise(pH = (mean(value)))
+
+ return(as.numeric(pH))},
+
+ error = function(e) {
+    message(paste("Failed to retrieve site:", usgs_site_number_full))
+    return(NULL)
+  })
+
+}
+
+continuous_fcn_df <- continuous_fcn_df %>%
+  mutate(pH = map2(usgs_site_number_full, date, cont_pH_fcn))
+
+
+#Function to pull DO (00300)
+cont_DO_fcn <- function(usgs_site_number_full, date) {
+
+tryCatch({
+ DO <- read_waterdata_continuous(
+    monitoring_location_id = usgs_site_number_full,
+    parameter_code = "00300",
+    time = as.POSIXct(c(date, date+1), tzone = "America/New_York"),
+    properties = "value")  %>%
+   summarise(DO = (mean(value)))
+
+ return(as.numeric(DO))},
+
+ error = function(e) {
+    message(paste("Failed to retrieve site:", usgs_site_number_full))
+    return(NULL)
+  })
+
+}
+
+continuous_fcn_df <- continuous_fcn_df %>%
+  mutate(DO = map2(usgs_site_number_full, date, cont_DO_fcn))
+
+
+#Function to pull pycocyanin (32321)
+cont_pycocyanin_fcn <- function(usgs_site_number_full, date) {
+
+tryCatch({
+ pycocyanin <- read_waterdata_continuous(
+    monitoring_location_id = usgs_site_number_full,
+    parameter_code = "32321",
+    time = as.POSIXct(c(date, date+1), tzone = "America/New_York"),
+    properties = "value")  %>%
+   summarise(pycocyanin = (mean(value)))
+
+ return(as.numeric(pycocyanin))},
+
+ error = function(e) {
+    message(paste("Failed to retrieve site:", usgs_site_number_full))
+    return(NULL)
+  })
+
+}
+
+continuous_fcn_df <- continuous_fcn_df %>%
+  mutate(pycocyanin = map2(usgs_site_number_full, date, cont_pycocyanin_fcn))
+
+
+#Function to pull turbidity (63680)
+cont_turbidity_fcn <- function(usgs_site_number_full, date) {
+
+tryCatch({
+ turbidity <- read_waterdata_continuous(
+    monitoring_location_id = usgs_site_number_full,
+    parameter_code = "63680",
+    time = as.POSIXct(c(date, date+1), tzone = "America/New_York"),
+    properties = "value")  %>%
+   summarise(turbidity = (mean(value)))
+
+ return(as.numeric(turbidity))},
+
+ error = function(e) {
+    message(paste("Failed to retrieve site:", usgs_site_number_full))
+    return(NULL)
+  })
+
+}
+
+continuous_fcn_df <- continuous_fcn_df %>%
+  mutate(turbidity = map2(usgs_site_number_full, date, cont_turbidity_fcn))
+
+
+#Function to pull chlorophyll (32315)
+cont_chlorophyll_fcn <- function(usgs_site_number_full, date) {
+
+tryCatch({
+ chlorophyll <- read_waterdata_continuous(
+    monitoring_location_id = usgs_site_number_full,
+    parameter_code = "32315",
+    time = as.POSIXct(c(date, date+1), tzone = "America/New_York"),
+    properties = "value")  %>%
+   summarise(chlorophyll = (mean(value)))
+
+ return(as.numeric(chlorophyll))},
+
+ error = function(e) {
+    message(paste("Failed to retrieve site:", usgs_site_number_full))
+    return(NULL)
+  })
+
+}
+
+continuous_fcn_df <- continuous_fcn_df %>%
+  mutate(chlorophyll = map2(usgs_site_number_full, date, cont_chlorophyll_fcn))
+
+
+#Function to pull temperature (00010)
+cont_temperature_fcn <- function(usgs_site_number_full, date) {
+
+tryCatch({
+ temperature <- read_waterdata_continuous(
+    monitoring_location_id = usgs_site_number_full,
+    parameter_code = "00010",
+    time = as.POSIXct(c(date, date+1), tzone = "America/New_York"),
+    properties = "value")  %>%
+   summarise(temperature = (mean(value)))
+
+ return(as.numeric(temperature))},
+
+ error = function(e) {
+    message(paste("Failed to retrieve site:", usgs_site_number_full))
+    return(NULL)
+  })
+
+}
+
+continuous_fcn_df <- continuous_fcn_df %>%
+  mutate(temperature = map2(usgs_site_number_full, date, cont_temperature_fcn))
+
+
+#Function to pull conductance (00095)
+cont_conductance_fcn <- function(usgs_site_number_full, date) {
+
+tryCatch({
+ conductance <- read_waterdata_continuous(
+    monitoring_location_id = usgs_site_number_full,
+    parameter_code = "00095",
+    time = as.POSIXct(c(date, date+1), tzone = "America/New_York"),
+    properties = "value")  %>%
+   summarise(conductance = (mean(value)))
+
+ return(as.numeric(conductance))},
+
+ error = function(e) {
+    message(paste("Failed to retrieve site:", usgs_site_number_full))
+    return(NULL)
+  })
+
+}
+
+```
+
+### Exploration, Visualization, and Data Summaries
+
+```{r}
+
+# Summary stats of processed data
+
+water_processed_stats <- water_processed %>% 
+  summarise(`Total observations` = length(water_processed), # Total number of observations in the dataset
+            `Number of study sites` = n_distinct(site_name), # Number of study sites
+            `Number of associated USGS gage stations` = n_distinct(usgs_site_number), # Number of USGS gage station sites
+            `Number of Se species analyzed` = n_distinct(analyte), # Number of analytes in the dataset
+            `Number of years with observations` = n_distinct(year(date))) %>% # Number of years with data available
+  #mutate(`Percent of analytic results below method detection limit` = as.double(round((count(water_processed %>% filter(str_detect(qualifiers, "U")))/nrow(water_processed))*100, 2))) %>% # Percentage of results below MDL
+  pivot_longer(cols = everything(),
+               names_to = "Metric",
+               values_to = "Count")
+
+# Fancy table
+
+water_processed_stats_table <- water_processed_stats %>% 
+gt() %>% 
+  
+  tab_options(table.width = pct(80)) %>% 
+  
+  cols_width(
+    c(Metric)~ px(50), #sets length column to 100 pixels
+    everything() ~ px(50))|> #sets all other columns to 80 pxls
+  
+  tab_header(
+    title = md("Overview of Data in the USGS Water Quality Dataset")) %>% 
+ 
+  fmt_number(columns = c(Metric), decimals=2) |>
+  fmt_number(columns = c(Count), decimals = 0) %>% 
+
+cols_label(
+    Metric = "Metric",
+    Count = "Value") %>%
+  
+cols_align(
+    align = "center")
+
+water_processed_stats_table
+
+```
+
+tab_header(
+    title = md("Overview of Data in the USGS Water Quality Dataset")) %>% 
+ 
+  fmt_number(columns = c(length), decimals=2) |>
+  fmt_number(columns = c(study_sites), decimals = 2) |>
+  fmt_number(columns = c(usgs_sites), decimals = 2) |>
+  fmt_number(columns = c(analytes), decimals = 3) |>
+  fmt_scientific(columns = c(year), decimals = 2) %>% 
+
+cols_label(
+    length = "Total Observations",
+    study_sites = "Number of study sites",
+    usgs_sites = "Number of associated USGS gage stations",
+    analytes = "Number of Se species analyzed",
+    year = "Number of years with observations") %>%
+
+``` {r}
+# Total dissolved Se concentrations in water samples from the Kootenai River watershed study area in the Spring
+total_se_all_years <- water_processed %>% 
+  mutate(year = year(date),
+         month = month(date),
+         season = case_when(month %in% c(3,4,5) ~ "Spring",
+                            month %in% c(8,9,10) ~ "Fall")) %>% 
+  na.omit(season) %>% 
+  select(month, year, season, site_name, site_id, analyte, result) %>% 
+  group_by(site_name, year, season) %>%
+  summarise(total = sum(result, na.rm = TRUE)) %>% 
+  ungroup() %>% 
+  arrange(year) %>% 
+  #filter(season == "Spring") %>% 
+  pivot_wider(names_from = year, values_from = total)
+
+```
+
+```{r}
+
+# Summary statistics for dissolved Se concentrations in water samples from the Kootenai River watershed study area by season (across all study years, 2018-2023)
+se_speciation_watershed_seasonal <- water_processed %>%
+  mutate(year = year(date),
+         month = month(date),
+         season = case_when(month %in% c(3,4,5) ~ "Spring",
+                            month %in% c(8,9,10) ~ "Fall")) %>% 
+  na.omit(season) %>% 
+  group_by(analyte, season) %>% 
+  summarise(n = length(result),
+            minimum = min(result),
+            q25 = quantile(result, probs = 0.25),
+            mean = round(mean(result), 4),
+            median = median(result),
+            q75 = quantile(result, probs = 0.75),
+            maximum = max(result)) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
+
+```
+
+```{r other_exploration}
+
+# Summed dissolved Se speciation in water samples in the Kootenai River watershed and percentage of total dissolved Se concentration in 2021
+se_speciation_site_2021 <- water_processed %>% 
+  filter(year(date) == "2022",
+         analyte != "Se(part)") %>% 
+  mutate(year = year(date),
+         month = month(date),
+         season = case_when(month %in% c(3,4,5) ~ "Spring",
+                            month %in% c(8,9,10) ~ "Fall")) %>% 
+  na.omit(season) %>% 
+  group_by(site_name, analyte, season) %>% 
+  summarise(total = sum(result, na.rm = TRUE)) %>% 
+  ungroup() %>% 
+  filter(season =="Spring")
+
+
+se_speciation_site_2021_plot <- ggplot(se_speciation_site_2021,
+                                       aes(x = site_name, y = total, fill = analyte)) +
+  geom_bar(position = "fill", stat = "identity") +
+  labs(title = "Selenium Speciation by Site", 
+       subtitle = "Spring 2021",
+       x = "", y = "Percentage", 
+       fill = "Species") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1),
+        legend.position = "right")
+se_speciation_site_2021_plot
+
+# Summed dissolved and suspended Se speciation in water samples in the Kootenai River watershed with sediment data and percentage of total dissolved Se concentration in 2021
+
+se_full_speciation_site_2021 <- water_processed %>% 
+  filter(year(date) == "2021",
+         site_id %in% c("KR13", "KR2", "KR6", "KR9.2", "LC")) %>% 
+  mutate(year = year(date),
+         month = month(date),
+         season = case_when(month %in% c(3,4,5) ~ "Spring",
+                            month %in% c(8,9,10) ~ "Fall")) %>%
+  group_by(site_name, analyte, season, date, year, month) %>% 
+  summarise(total = sum(result, na.rm = TRUE)) %>% 
+  ungroup()
+
+```
+
+### Linear Model
+
+Can dissolved Se concentration be predicted by water quality parameters?
+
+Available water quality parameters are: 00060: Discharge, 00065: Gage height, 00010: Water temperature [degC], 00400: pH, 00095: specific conductance [uS/cm], 00300: dissolve oxygen [mg/L], 00045: precipitation [in], 63680: turbidity
+
+Data were averaged over the Spring and Fall months defined.
+
+```{r wq_lm_dataset, eval = FALSE}
+
+#Join data to the final df
+water_se <- water_processed %>%
+  filter(sample_type != "Se(part)") %>%
+  mutate(year = year(date),
+         month = month(date),
+         day = day(date),
+         season = case_when(month %in% c(3,4,5) ~ "Spring",
+                            month %in% c(8,9,10) ~ "Fall")) %>%
+  select(date, year, month, day, season, site_name, site_id, usgs_site_number, analyte, result) %>%
+  group_by(site_name, year, month, day, date, season, usgs_site_number) %>%
+  summarise(total_se = sum(result, na.rm = TRUE)) %>%
+  ungroup() %>%
+  arrange(year) %>%
+  filter(season %in% c("Fall", "Spring"))  %>%
+  left_join(continuous_fcn_df, by = c("usgs_site_number", "date")) %>% 
+  unnest(c(gage, discharge, pH, DO, pycocyanin, turbidity, chlorophyll, temperature, conductance))
+
+write.csv(water_se, file = "~/KukulaGoh710Project/Data/Processed/water_dataset_processed.csv")
+
+```
+
+```{r water_data_availability}
+
+exp_var <- c("Gage", "Gage, Discharge", "Gage, Discharge, Temperature")
+spring_counts <- as.double(c(count(water_se %>% filter(season == "Spring",
+                            gage != "NA")),
+                  count(water_se %>% filter(season == "Spring",
+                    gage != "NA",
+                    discharge != "NA")),
+                  count(water_se %>% filter(season == "Spring",
+                    gage != "NA",
+                    discharge != "NA",
+                    temperature != "NA"))))
+fall_counts <- as.double(c(count(water_se %>% filter(season == "Fall",
+                            gage != "NA")),
+                  count(water_se %>% filter(season == "Fall",
+                    gage != "NA",
+                    discharge != "NA")),
+                  count(water_se %>% filter(season == "Fall",
+                    gage != "NA",
+                    discharge != "NA",
+                    temperature != "NA"))))
+total_counts <- spring_counts + fall_counts
+
+water_data_counts <- data.frame(exp_var = exp_var,
+                                spring = spring_counts,
+                                fall = fall_counts,
+                                total = total_counts)
+
+```
+
+
+```{r spring_matrix}
+
+wq_scatter_matrix_spring <- ggpairs(water_se %>% filter(season=="Spring"), 
+        columns = c("discharge", "gage", "temperature", "total_se"),
+        title = "", 
+        axisLabels = "show",
+        lower = list(continuous = wrap("points", size = 0.4)),
+        upper = list(continuous = wrap("cor", size = 3)))
+wq_scatter_matrix_spring
+
+# Based on the scatter matrix, discharge and total Se appear to be positively skewed.
+
+water_se <- water_se %>% mutate(discharge = log(discharge),
+                                total_se = log(total_se))
+
+```
+
+```{rwq_scatter_matrix_fall}
+
+wq_scatter_matrix_fall <- ggpairs(water_se %>% filter(season=="Fall"), 
+        columns = c("discharge", "gage", "temperature", "total_se"),
+        title = "", 
+        axisLabels = "show",
+        lower = list(continuous = wrap("points", size = 0.4)),
+        upper = list(continuous = wrap("cor", size = 3)))
+wq_scatter_matrix_fall
+
+```
+
+```{r wq_linear_model}
+
+library(fixest)
+library(modelsummary)
+
+# Simple Linear Model: gage only
+water_feols_1 <- feols(total_se ~ gage + season | year, data = water_se, cluster = ~usgs_site_number)
+summary(water_feols_1)
+modelsummary(water_feols_1, output = "gt") %>% 
+  tab_header(title = "Fixed-Effects Regression Results",
+             subtitle = "Explanatory Variable: gage")
+
+# Multiple Linear Model: gage and discharge 
+water_feols_2 <- feols(total_se ~ gage + discharge + season | year, data = water_se, cluster = ~usgs_site_number)
+summary(water_feols_2)
+modelsummary(water_feols_2, coef_omit = ".*",
+             output = "gt") %>% 
+  tab_header(title = "Fixed-Effects Regression Results",
+             subtitle = "Explanatory Variables: gage and discharge")
+
+# Multiple Linear Model: gage, discharge, and temperature
+water_feols_3 <- feols(total_se ~ gage + discharge + temperature + season | year, data = water_se, cluster = ~usgs_site_number)
+summary(water_feols_3) 
+
+glance(water_feols_3) %>% 
+  select(r.squared, adj.r.squared, within.r.squared, sigma, AIC, BIC, nobs) |>
+  pivot_longer(everything(), names_to = "Statistic", values_to = "Value") |>
+  gt() %>% 
+  tab_header(title = "Fixed-Effects Regression Results",
+             subtitle = "Explanatory Variables: gage, discharge, and temperature") %>% 
+  
+
+```
+
+```{r wq_lm_tables}
+
+# Summary statistics for model
+lm_summary_table <- water_feols_1 %>% select(r.squared:p.value) %>% 
+gt() %>% 
+  
+  tab_options(table.width = pct(80)) %>% 
+  
+  cols_width(
+    c(r.squared)~ px(50), #sets length column to 100 pixels
+    everything() ~ px(50))|> #sets all other columns to 80 pxls
+  
+  tab_header(
+    title = md("Summary Statistics of Linear Model")) %>% 
+ 
+  fmt_number(columns = c(r.squared), decimals=2) |>
+  fmt_number(columns = c(adj.r.squared), decimals = 2) |>
+  fmt_number(columns = c(sigma), decimals = 2) |>
+  fmt_number(columns = c(statistic), decimals = 3) |>
+  fmt_scientific(columns = c(p.value), decimals = 2) %>% 
+
+cols_label(
+    r.squared = "R Sq.",
+    adj.r.squared = "Adjusted R Sq.",
+    sigma = "Sigma",
+    statistic = "Statistic",
+    p.value = "p-value") %>%
+  
+cols_align(
+    align = "center")
+
+lm_summary_table
+
+```
+
+
+```{r model_1_assumptions}
+
+# Conduct VIF test
+vif(water_feols_1)
+
+# Gather residuals
+water_se$water_feols_1.res = resid(water_feols_1, na.action = na.exclude)
+
+# Generate fitted values
+water_se$water_feols_1.fit = fitted(water_feols_1, na.action = na.exclude)
+
+# Scatterplot of residuals versus fitted values
+res_vs_fit <- ggplot(water_se, aes(x = water_feols_1.fit, y = water_feols_1.res)) +
+  geom_point() +
+  geom_hline(yintercept = 0, col = "red", lwd = 1) +
+  ggtitle("Model 1 Residual vs Fitted Plot") +
+  xlab("Fitted Risk Score") + ylab("Residuals") + theme_classic()
+res_vs_fit
+
+install.packages("ggrepel")
+library(ggrepel)
+
+# # Scatterplot of measurements with an absolute residual greater than 5
+# res_outliers <- ggplot(water_se, aes(x = water_feols_1.fit, y = water_feols_1.res)) +
+#   geom_point() +
+#   geom_hline(yintercept = 0, col = "red", lwd = 1) +
+#   geom_text_repel(data = water_se %>% filter(abs(water_feols_1.res) > 5),
+#                   aes(x = water_feols_1.fit, y = water_feols_1.res,
+#                       label = site_name), col='blue',
+#                   nudge_x = -1.5) +
+#   labs(x = "Fitted Risk Score",
+#        y = "Residuals",
+#        title = "Model 1 Residual vs Fitted Plot",
+#        subtitle = "Counties with residuals greater than five") +
+#   theme_classic() +
+#   theme(plot.title = element_text(hjust = 0.5),
+#         plot.subtitle = element_text(hjust = 0.5))
+# res_outliers
+
+```
+
+### Stuff for office hours
+
+```{r}
+
+water_processed_stats_table
+total_se_all_years
+view(water_se)
+
+wq_scatter_matrix_spring
+
+```

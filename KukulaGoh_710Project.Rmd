@@ -37,20 +37,20 @@ rm(list=ls())
 
 ```{r plot_theme, echo = FALSE, include = FALSE}
 
-# # Create plot theme
-# kukulagoh_theme <- theme_classic() +
-#   theme(plot.title = element_text(size = 11, hjust = 0.5, face = "bold"), #Adjust title
-#         plot.subtitle = element_text(size = 10, hjust = 0.5),
-#         axis.text.x = element_text(size = 9), # Adjust x-axis values
-#         axis.text.y = element_text(size = 9), # Adjust y-axis values
-#         axis.title.x = element_text(size = 10.5), # Adjust x-axis title
-#         axis.title.y = element_text(size = 10.5), # Adjust y-axis title
-#         legend.position = "bottom", # Define legend position
-#         legend.text = element_text(size = 9), # Define legend entry sizes
-#         legend.title = element_text(size = 9)) # Define legend name sizes
-# 
-# # Set theme globally
-# theme_set(kukulagoh_theme)
+# Create plot theme
+kukulagoh_theme <- theme_classic() +
+  theme(plot.title = element_text(size = 11, hjust = 0.5, face = "bold"), #Adjust title
+        plot.subtitle = element_text(size = 10, hjust = 0.5),
+        axis.text.x = element_text(size = 9), # Adjust x-axis values
+        axis.text.y = element_text(size = 9), # Adjust y-axis values
+        axis.title.x = element_text(size = 10.5), # Adjust x-axis title
+        axis.title.y = element_text(size = 10.5), # Adjust y-axis title
+        legend.position = "bottom", # Define legend position
+        legend.text = element_text(size = 9), # Define legend entry sizes
+        legend.title = element_text(size = 9)) # Define legend name sizes
+
+# Set theme globally
+theme_set(kukulagoh_theme)
 
 # Summ stats function for Se
 summ_fun <- function(d) d |>
@@ -241,6 +241,11 @@ trophic_comp_hist <- troph_se_df |>
   theme_bw()
 
 trophic_comp_hist
+
+install.packages("rbibutils")
+library(rbibutils)
+install.packages("glmmTMB")
+library(glmmTMB)
 
 
 #interaction between sample matrix and trophic level
@@ -471,6 +476,9 @@ ggplot(diag_df, aes(.fitted, .resid, colour = tissue)) +
        title = "Residuals vs fitted: repeated-measures ANOVA (ln Se)") +
   theme_bw()
 
+install.packages("rstatix")
+library(rstatix)
+
 ## Check normality per tissue type (raw data - not the model)
 tissue_df |> 
   group_by(tissue) |> 
@@ -571,8 +579,15 @@ Continuous data
 63680: turbidity
 32315: Chlorophyll relative fluorescence [RFU]
 
+### Use this code chunk if you want to bypass pulling USGS data
 
-```{r usgs_continuous_data_function}
+```{r water_se_final}
+
+# water_se <- read.csv("~/KukulaGoh710Project/Data/Processed/water_dataset_processed.csv")
+
+```
+
+```{r usgs_continuous_data_function, eval = FALSE}
 
 #Create df of unique sites and dates
 continuous_fcn_df <- water_processed %>% 
@@ -794,31 +809,88 @@ tryCatch({
 
 }
 
-continuous_fcn_df <- continuous_fcn_df %>%
-  mutate(conductance = map2(usgs_site_number_full, date, cont_conductance_fcn))
- 
-
-# continuous_fcn_df_test <- continuous_fcn_df %>%
-#   mutate(gage = as.double(unlist(gage)))
-# 
-# test1 <- cont_gage_fcn(usgs_site_number_full = "USGS-12301933",
-#               date = "2020-10-20")
-
 ```
 
 ### Exploration, Visualization, and Data Summaries
 
-```{r water_data_exploration}
+```{r}
 
 # Summary stats of processed data
 
 water_processed_stats <- water_processed %>% 
-  summarise(length(site_name),
-            n_distinct(usgs_site_number),
-            n_distinct(site_name),
-            n_distinct(analyte),
-            n_distinct(year(date))) %>%
-  mutate(perc_MDL = round((count(water_processed %>% filter(str_detect(qualifiers, "U")))/nrow(water_processed))*100, 2))
+  summarise(`Total observations` = length(water_processed), # Total number of observations in the dataset
+            `Number of study sites` = n_distinct(site_name), # Number of study sites
+            `Number of associated USGS gage stations` = n_distinct(usgs_site_number), # Number of USGS gage station sites
+            `Number of Se species analyzed` = n_distinct(analyte), # Number of analytes in the dataset
+            `Number of years with observations` = n_distinct(year(date))) %>% # Number of years with data available
+  #mutate(`Percent of analytic results below method detection limit` = as.double(round((count(water_processed %>% filter(str_detect(qualifiers, "U")))/nrow(water_processed))*100, 2))) %>% # Percentage of results below MDL
+  pivot_longer(cols = everything(),
+               names_to = "Metric",
+               values_to = "Count")
+
+# Fancy table
+
+water_processed_stats_table <- water_processed_stats %>% 
+gt() %>% 
+  
+  tab_options(table.width = pct(80)) %>% 
+  
+  cols_width(
+    c(Metric)~ px(50), #sets length column to 100 pixels
+    everything() ~ px(50))|> #sets all other columns to 80 pxls
+  
+  tab_header(
+    title = md("Overview of Data in the USGS Water Quality Dataset")) %>% 
+ 
+  fmt_number(columns = c(Metric), decimals=2) |>
+  fmt_number(columns = c(Count), decimals = 0) %>% 
+
+cols_label(
+    Metric = "Metric",
+    Count = "Value") %>%
+  
+cols_align(
+    align = "center")
+
+water_processed_stats_table
+
+```
+
+tab_header(
+    title = md("Overview of Data in the USGS Water Quality Dataset")) %>% 
+ 
+  fmt_number(columns = c(length), decimals=2) |>
+  fmt_number(columns = c(study_sites), decimals = 2) |>
+  fmt_number(columns = c(usgs_sites), decimals = 2) |>
+  fmt_number(columns = c(analytes), decimals = 3) |>
+  fmt_scientific(columns = c(year), decimals = 2) %>% 
+
+cols_label(
+    length = "Total Observations",
+    study_sites = "Number of study sites",
+    usgs_sites = "Number of associated USGS gage stations",
+    analytes = "Number of Se species analyzed",
+    year = "Number of years with observations") %>%
+
+``` {r}
+# Total dissolved Se concentrations in water samples from the Kootenai River watershed study area in the Spring
+total_se_all_years <- water_processed %>% 
+  mutate(year = year(date),
+         month = month(date),
+         season = case_when(month %in% c(3,4,5) ~ "Spring",
+                            month %in% c(8,9,10) ~ "Fall")) %>% 
+  na.omit(season) %>% 
+  select(month, year, season, site_name, site_id, analyte, result) %>% 
+  group_by(site_name, year, season) %>%
+  summarise(total = sum(result, na.rm = TRUE)) %>% 
+  ungroup() %>% 
+  arrange(year) %>% 
+  #filter(season == "Spring") %>% 
+  pivot_wider(names_from = year, values_from = total)
+
+```
+
+```{r}
 
 # Summary statistics for dissolved Se concentrations in water samples from the Kootenai River watershed study area by season (across all study years, 2018-2023)
 se_speciation_watershed_seasonal <- water_processed %>%
@@ -836,6 +908,10 @@ se_speciation_watershed_seasonal <- water_processed %>%
             q75 = quantile(result, probs = 0.75),
             maximum = max(result)) %>%
   mutate(across(where(is.numeric), ~ round(.x, 2)))
+
+```
+
+```{r other_exploration}
 
 # Summed dissolved Se speciation in water samples in the Kootenai River watershed and percentage of total dissolved Se concentration in 2021
 se_speciation_site_2021 <- water_processed %>% 
@@ -876,21 +952,6 @@ se_full_speciation_site_2021 <- water_processed %>%
   summarise(total = sum(result, na.rm = TRUE)) %>% 
   ungroup()
 
-# Total dissolved Se concentrations in water samples from the Kootenai River watershed study area in the Spring
-total_se_all_years <- water_processed %>% 
-  mutate(year = year(date),
-         month = month(date),
-         season = case_when(month %in% c(3,4,5) ~ "Spring",
-                            month %in% c(8,9,10) ~ "Fall")) %>% 
-  na.omit(season) %>% 
-  select(month, year, season, site_name, site_id, analyte, result) %>% 
-  group_by(site_name, year, season) %>%
-  summarise(total = sum(result, na.rm = TRUE)) %>% 
-  ungroup() %>% 
-  arrange(year) %>% 
-  #filter(season == "Spring") %>% 
-  pivot_wider(names_from = year, values_from = total)
-
 ```
 
 ### Linear Model
@@ -901,7 +962,7 @@ Available water quality parameters are: 00060: Discharge, 00065: Gage height, 00
 
 Data were averaged over the Spring and Fall months defined.
 
-```{r wq_lm_dataset}
+```{r wq_lm_dataset, eval = FALSE}
 
 #Join data to the final df
 water_se <- water_processed %>%
@@ -920,28 +981,196 @@ water_se <- water_processed %>%
   left_join(continuous_fcn_df, by = c("usgs_site_number", "date")) %>% 
   unnest(c(gage, discharge, pH, DO, pycocyanin, turbidity, chlorophyll, temperature, conductance))
 
+write.csv(water_se, file = "~/KukulaGoh710Project/Data/Processed/water_dataset_processed.csv")
 
+```
+
+```{r water_data_availability}
+
+exp_var <- c("Gage", "Gage, Discharge", "Gage, Discharge, Temperature")
+spring_counts <- as.double(c(count(water_se %>% filter(season == "Spring",
+                            gage != "NA")),
+                  count(water_se %>% filter(season == "Spring",
+                    gage != "NA",
+                    discharge != "NA")),
+                  count(water_se %>% filter(season == "Spring",
+                    gage != "NA",
+                    discharge != "NA",
+                    temperature != "NA"))))
+fall_counts <- as.double(c(count(water_se %>% filter(season == "Fall",
+                            gage != "NA")),
+                  count(water_se %>% filter(season == "Fall",
+                    gage != "NA",
+                    discharge != "NA")),
+                  count(water_se %>% filter(season == "Fall",
+                    gage != "NA",
+                    discharge != "NA",
+                    temperature != "NA"))))
+total_counts <- spring_counts + fall_counts
+
+water_data_counts <- data.frame(exp_var = exp_var,
+                                spring = spring_counts,
+                                fall = fall_counts,
+                                total = total_counts)
+
+```
+
+
+```{r spring_matrix}
+
+wq_scatter_matrix_spring <- ggpairs(water_se %>% filter(season=="Spring"), 
+        columns = c("discharge", "gage", "temperature", "total_se"),
+        title = "", 
+        axisLabels = "show",
+        lower = list(continuous = wrap("points", size = 0.4)),
+        upper = list(continuous = wrap("cor", size = 3)))
+wq_scatter_matrix_spring
+
+# Based on the scatter matrix, discharge and total Se appear to be positively skewed.
+
+water_se <- water_se %>% mutate(discharge = log(discharge),
+                                total_se = log(total_se))
+
+```
+
+```{rwq_scatter_matrix_fall}
+
+wq_scatter_matrix_fall <- ggpairs(water_se %>% filter(season=="Fall"), 
+        columns = c("discharge", "gage", "temperature", "total_se"),
+        title = "", 
+        axisLabels = "show",
+        lower = list(continuous = wrap("points", size = 0.4)),
+        upper = list(continuous = wrap("cor", size = 3)))
+wq_scatter_matrix_fall
 
 ```
 
 ```{r wq_linear_model}
 
-wq_scatter_matrix <- ggpairs(water_se, 
-        columns = c("season", "discharge", "gage", "temperature", "total_se"),
-        title = "", 
-        axisLabels = "show",
-        lower = list(continuous = wrap("points", size = 0.4)),
-        upper = list(continuous = wrap("cor", size = 3)))
-wq_scatter_matrix
-
-
 library(fixest)
+library(modelsummary)
 
-water_feols <- feols(total_se ~ discharge + gage + season | year, data = water_se, cluster = ~usgs_site_number)
-summary(water_feols)
+# Simple Linear Model: gage only
+water_feols_1 <- feols(total_se ~ gage + season | year, data = water_se, cluster = ~usgs_site_number)
+summary(water_feols_1)
+modelsummary(water_feols_1, output = "gt") %>% 
+  tab_header(title = "Fixed-Effects Regression Results",
+             subtitle = "Explanatory Variable: gage")
 
+# Multiple Linear Model: gage and discharge 
+water_feols_2 <- feols(total_se ~ gage + discharge + season | year, data = water_se, cluster = ~usgs_site_number)
+summary(water_feols_2)
+modelsummary(water_feols_2, coef_omit = ".*",
+             output = "gt") %>% 
+  tab_header(title = "Fixed-Effects Regression Results",
+             subtitle = "Explanatory Variables: gage and discharge")
+
+# Multiple Linear Model: gage, discharge, and temperature
+water_feols_3 <- feols(total_se ~ gage + discharge + temperature + season | year, data = water_se, cluster = ~usgs_site_number)
+summary(water_feols_3) 
+
+glance(water_feols_3) %>% 
+  select(r.squared, adj.r.squared, within.r.squared, sigma, AIC, BIC, nobs) |>
+  pivot_longer(everything(), names_to = "Statistic", values_to = "Value") |>
+  gt() %>% 
+  tab_header(title = "Fixed-Effects Regression Results",
+             subtitle = "Explanatory Variables: gage, discharge, and temperature") %>% 
+  
 
 ```
+
+```{r wq_lm_tables}
+
+# Summary statistics for model
+lm_summary_table <- water_feols_1 %>% select(r.squared:p.value) %>% 
+gt() %>% 
+  
+  tab_options(table.width = pct(80)) %>% 
+  
+  cols_width(
+    c(r.squared)~ px(50), #sets length column to 100 pixels
+    everything() ~ px(50))|> #sets all other columns to 80 pxls
+  
+  tab_header(
+    title = md("Summary Statistics of Linear Model")) %>% 
+ 
+  fmt_number(columns = c(r.squared), decimals=2) |>
+  fmt_number(columns = c(adj.r.squared), decimals = 2) |>
+  fmt_number(columns = c(sigma), decimals = 2) |>
+  fmt_number(columns = c(statistic), decimals = 3) |>
+  fmt_scientific(columns = c(p.value), decimals = 2) %>% 
+
+cols_label(
+    r.squared = "R Sq.",
+    adj.r.squared = "Adjusted R Sq.",
+    sigma = "Sigma",
+    statistic = "Statistic",
+    p.value = "p-value") %>%
+  
+cols_align(
+    align = "center")
+
+lm_summary_table
+
+```
+
+
+```{r model_1_assumptions}
+
+# Conduct VIF test
+vif(water_feols_1)
+
+# Gather residuals
+water_se$water_feols_1.res = resid(water_feols_1, na.action = na.exclude)
+
+# Generate fitted values
+water_se$water_feols_1.fit = fitted(water_feols_1, na.action = na.exclude)
+
+# Scatterplot of residuals versus fitted values
+res_vs_fit <- ggplot(water_se, aes(x = water_feols_1.fit, y = water_feols_1.res)) +
+  geom_point() +
+  geom_hline(yintercept = 0, col = "red", lwd = 1) +
+  ggtitle("Model 1 Residual vs Fitted Plot") +
+  xlab("Fitted Risk Score") + ylab("Residuals") + theme_classic()
+res_vs_fit
+
+install.packages("ggrepel")
+library(ggrepel)
+
+# # Scatterplot of measurements with an absolute residual greater than 5
+# res_outliers <- ggplot(water_se, aes(x = water_feols_1.fit, y = water_feols_1.res)) +
+#   geom_point() +
+#   geom_hline(yintercept = 0, col = "red", lwd = 1) +
+#   geom_text_repel(data = water_se %>% filter(abs(water_feols_1.res) > 5),
+#                   aes(x = water_feols_1.fit, y = water_feols_1.res,
+#                       label = site_name), col='blue',
+#                   nudge_x = -1.5) +
+#   labs(x = "Fitted Risk Score",
+#        y = "Residuals",
+#        title = "Model 1 Residual vs Fitted Plot",
+#        subtitle = "Counties with residuals greater than five") +
+#   theme_classic() +
+#   theme(plot.title = element_text(hjust = 0.5),
+#         plot.subtitle = element_text(hjust = 0.5))
+# res_outliers
+
+```
+
+### Stuff for office hours
+
+```{r}
+
+water_processed_stats_table
+total_se_all_years
+view(water_se)
+
+wq_scatter_matrix_spring
+
+```
+
+
+
+
 
 
 
