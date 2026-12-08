@@ -2,7 +2,12 @@
 title: "Water Quality Code"
 author: "Kaitlyn Kukula"
 date: "`r Sys.Date()`"
-output: html_document
+output:
+  word_document: default
+  pdf_document: default
+  html_document: default
+editor_options:
+  chunk_output_type: console
 ---
 
 ```{r libraries, message = FALSE, include = FALSE}
@@ -16,14 +21,12 @@ library(ggplot2)
 library(readxl)
 library(dataRetrieval)
 library(moments)
-install.packages(c("performance", "see"))
 library(performance)
 library(emmeans)
 library(GGally)
 library(lmtest)
 library(car)
-
-install.packages('curl')
+library(ggrepel)
 
 ```
 
@@ -75,16 +78,6 @@ log_summ_fun <- function(d) d |>
 
 ```
 
-## Importing Dataset
-
-TLDR (written by KAK): These data represent a comprehensive study combining biological Selenium (Se) accumulation in a variety of organisms across trophic levels and chemical characterisation of water and sediment in the Kootenai River of Montana. Samples were collected from three semi-annual sampling events (Fall 2020, Spring 2021, and Fall 2021). 
-
-Data availability: https://www.sciencebase.gov/catalog/item/62881e4dd34e4fef2ec3c334
-
-Summary (written by USGS): This dataset includes analyses of selenium (Se) in water, sediment, periphyton, and benthic invertebrate and fish tissues from the Kootenai River in Idaho and Montana. The samples were collected as part of a study intended to evaluate selenium distribution and bioaccumulation in the aquatic food webs of the Kootenai River. This dataset includes complete food web sample results from our first three semi-annual sampling events (fall 2020, spring 2021, and fall 2021), in addition to more limited data from September 2018-2023 (mainly water sample results). Samples were collected from four sites on the Kootenai River between Libby Dam, Montana, and the border between Idaho, USA, and British Columbia, Canada. Sites were located at about 1, 81, 105, and 185 kilometers (km) downstream from Libby Dam. An additional comparison sampling site was on Lake Creek, near Troy, Montana.
-
-The water samples were analyzed for dissolved Se and Se species, including selenite, selenate, selenocyanate, methylseleninic acid, selenomethionine, and unknown Se species. Sediment samples were collected by scooping from depositional areas in shallow, quiescent water near the river edge. Sediment samples were sieved (63 micron pore size Nitex fabric) and analyzed for Se. Three types of periphyton and suspended particulates were sampled: periphyton scraped from rocks (PRS), periphyton grown on glass microscope slides (PSL), and suspended particulate material on flow-through filters (SPM). For invertebrates, whole-body tissues were analyzed from 43 distinct benthic invertebrate taxa, and multiple tissues were additionally analyzed for one taxon, the western pearlshell mussel, Margaritifera falcata. Five fish species were targeted for repeat sampling: mountain whitefish (Prosopium williamsoni), rainbow trout (Oncorhynchus mykiss), slimy sculpin (Cottus cognatus), redside shiner (Richardsonius balteatus), and northern pikeminnow (Ptychocheilus oregonensis). Occasional samples were also obtained from 4 additional species: kokanee (Oncorhynchus nerka), brown trout (Salmo trutta), longnose sucker (Catostomus catostomus), and largescale sucker (Catostomus macrocheilus). Fish were sometimes analyzed for whole body selenium concentrations, or dissected for separate analyses of muscle, liver, egg-ovary tissues, and the carcass (everything leftover after the other tissues were removed). The specific tissue samples removed and analyzed varied by the sex and size of the fish, sampling event, and specific objectives. The total sample counts included in this dataset are 292 water sample results from 83 water samples, 27 sediment results, 114 periphyton results, 343 benthic invertebrate results, and 1,448 fish tissue results from 524 individual fish. Most analyses in the present dataset were for selenium with some additional analyses of mercury (Hg).
-
 ## Bio Stuff
 
 ```{r bio_dataset}
@@ -126,7 +119,6 @@ location_dict <- read_excel("Data/Raw/USGS_All_Data_Tables.xlsx",
   janitor::clean_names()
 
 # Initial data wrangling
-
 sediment_holder <- bio_processed %>%
   filter(simplified_sample_type == "sediment",
          results_calculation != "average") %>%
@@ -170,14 +162,6 @@ Continuous data
 32321: Pycocyanin relative fluorescence [RFU]
 63680: turbidity
 32315: Chlorophyll relative fluorescence [RFU]
-
-### Use this code chunk if you want to bypass pulling USGS data
-
-```{r water_se_final}
-
-# water_se <- read.csv("~/KukulaGoh710Project/Data/Processed/water_dataset_processed.csv")
-
-```
 
 ```{r usgs_continuous_data_function, eval = FALSE}
 
@@ -448,23 +432,9 @@ water_processed_stats_table
 
 ```
 
-tab_header(
-    title = md("Overview of Data in the USGS Water Quality Dataset")) %>% 
- 
-  fmt_number(columns = c(length), decimals=2) |>
-  fmt_number(columns = c(study_sites), decimals = 2) |>
-  fmt_number(columns = c(usgs_sites), decimals = 2) |>
-  fmt_number(columns = c(analytes), decimals = 3) |>
-  fmt_scientific(columns = c(year), decimals = 2) %>% 
-
-cols_label(
-    length = "Total Observations",
-    study_sites = "Number of study sites",
-    usgs_sites = "Number of associated USGS gage stations",
-    analytes = "Number of Se species analyzed",
-    year = "Number of years with observations") %>%
 
 ``` {r}
+
 # Total dissolved Se concentrations in water samples from the Kootenai River watershed study area in the Spring
 total_se_all_years <- water_processed %>% 
   mutate(year = year(date),
@@ -503,7 +473,7 @@ se_speciation_watershed_seasonal <- water_processed %>%
 
 ```
 
-```{r other_exploration}
+```{r other_exploration, eval = F}
 
 # Summed dissolved Se speciation in water samples in the Kootenai River watershed and percentage of total dissolved Se concentration in 2021
 se_speciation_site_2021 <- water_processed %>% 
@@ -546,7 +516,15 @@ se_full_speciation_site_2021 <- water_processed %>%
 
 ```
 
-### Linear Model
+#### Use this code chunk if you want to bypass pulling USGS data
+
+```{r water_se_final}
+
+water_se <- read.csv("~/KukulaGoh710Project/Data/Processed/water_dataset_processed.csv")
+
+```
+
+### Linear Model Data
 
 Can dissolved Se concentration be predicted by water quality parameters?
 
@@ -600,13 +578,26 @@ fall_counts <- as.double(c(count(water_se %>% filter(season == "Fall",
                     temperature != "NA"))))
 total_counts <- spring_counts + fall_counts
 
+percentage <- round(((spring_counts + fall_counts)/63)*100, 2)
+
 water_data_counts <- data.frame(exp_var = exp_var,
                                 spring = spring_counts,
                                 fall = fall_counts,
-                                total = total_counts)
+                                total = total_counts,
+                                percentage = percentage)
 
 ```
 
+```{r Shapiro Wilk, eval = FALSE}
+
+# shapiro_wilk_tests <- rbind(shapiro.test(water_se$total_se) %>% tidy(),
+#                             shapiro.test(water_se$discharge) %>% tidy(),
+#                             shapiro.test(water_se$gage) %>% tidy(),
+#                             shapiro.test(water_se$temperature) %>% tidy()) %>% 
+#   cbind(exp_var = c("Total Se", "Discharge", "Gage", "Temperature")) %>% 
+#   select(exp_var, statistic, p.value)
+
+```
 
 ```{r spring_matrix}
 
@@ -620,9 +611,6 @@ wq_scatter_matrix_spring
 
 # Based on the scatter matrix, discharge and total Se appear to be positively skewed.
 
-water_se <- water_se %>% mutate(discharge = log(discharge),
-                                total_se = log(total_se))
-
 ```
 
 ```{rwq_scatter_matrix_fall}
@@ -635,30 +623,280 @@ wq_scatter_matrix_fall <- ggpairs(water_se %>% filter(season=="Fall"),
         upper = list(continuous = wrap("cor", size = 3)))
 wq_scatter_matrix_fall
 
+# However, none of the variables in the Fall dataset appear skewed.
+
 ```
 
-```{r wq_linear_model}
+## Linear Models
+
+To model total selenium concentrations as a function of water quality parameters, a fixed effect linear model was applied. This model controls for all variables, whether they are observed or not, as long as they are consistent within a larger category (https://theeffectbook.net/ch-FixedEffects.html). Such a model was necessary for this application as variables were merged across years and sites as previously described. These fixed effects were each evaluated before a final model was designated.
+
+As previously described, data availability is very limited. To fully characterize the data, multiple models were performed in a "tiered" approach. Explanatory variables were added into the model based on availability (**Table water_data_counts**). First, a simple linear model with gage as the explanatory variable was evaluated. This explanatory variable had the most complete dataset, being available for 63/63 (100%) observations. Discharge was then added to the model, being available for 55/63 (87.30%) observations. Finally, temperature was added to the model, available for 19/63 (30.16)% of observations. As described, other explanatory variables were queried from USGS gage stations, however, they were not available for sufficient observations to be included in the analysis. This limitation is discussed in more detail below.
+
+### Gage
+
+```{r Gage Model}
 
 library(fixest)
 library(modelsummary)
 
 # Simple Linear Model: gage only
-water_feols_1 <- feols(total_se ~ gage + season | year, data = water_se, cluster = ~usgs_site_number)
+water_feols_1 <- feols(log_total_se ~ gage + season | year + usgs_site_number, data = water_se)
 summary(water_feols_1)
+
 modelsummary(water_feols_1, output = "gt") %>% 
   tab_header(title = "Fixed-Effects Regression Results",
              subtitle = "Explanatory Variable: gage")
 
-# Multiple Linear Model: gage and discharge 
-water_feols_2 <- feols(total_se ~ gage + discharge + season | year, data = water_se, cluster = ~usgs_site_number)
-summary(water_feols_2)
-modelsummary(water_feols_2, coef_omit = ".*",
-             output = "gt") %>% 
+```
+
+```{r Gage Assumptions}
+
+# Conduct VIF test
+vif(water_feols_1)
+
+# Gather residuals
+water_se$water_feols_1.res = resid(water_feols_1, na.action = na.exclude)
+
+# Generate fitted values
+water_se$water_feols_1.fit = fitted(water_feols_1, na.action = na.exclude)
+
+# Scatterplot of residuals versus fitted values
+res_vs_fit_1 <- ggplot(water_se, aes(x = water_feols_1.fit, y = water_feols_1.res)) +
+  geom_point() +
+  geom_hline(yintercept = 0, col = "red", lwd = 1) +
+  ggtitle("Model 1 Residual vs Fitted Plot") +
+  xlab("Fitted Risk Score") + ylab("Residuals") + theme_classic()
+res_vs_fit_1
+
+# # Scatterplot of measurements with an absolute residual greater than 5
+# res_outliers <- ggplot(water_se, aes(x = water_feols_1.fit, y = water_feols_1.res)) +
+#   geom_point() +
+#   geom_hline(yintercept = 0, col = "red", lwd = 1) +
+#   geom_text_repel(data = water_se %>% filter(abs(water_feols_1.res) > 5),
+#                   aes(x = water_feols_1.fit, y = water_feols_1.res,
+#                       label = site_name), col='blue',
+#                   nudge_x = -1.5) +
+#   labs(x = "Fitted Risk Score",
+#        y = "Residuals",
+#        title = "Model 1 Residual vs Fitted Plot",
+#        subtitle = "Counties with residuals greater than five") +
+#   theme_classic() +
+#   theme(plot.title = element_text(hjust = 0.5),
+#         plot.subtitle = element_text(hjust = 0.5))
+# res_outliers
+
+```
+
+### Gage + Discharge
+
+```{r Gage and Discharge Dataset}
+
+water_se_2 <- water_se %>% filter(discharge != "NA") %>% 
+  select(X:discharge) %>% 
+  mutate(log_discharge = log(discharge),
+         log_total_se = log(total_se))
+```
+
+```{r Gage and Discharge Model Fixed Effect Options}
+
+# Multiple Linear Model: gage and discharge with year as FE
+water_feols_2a <- feols(log_total_se ~ gage + log_discharge + season | year, data = water_se_2)
+summary(water_feols_2a)
+
+# Multiple Linear Model: gage and discharge with usgs_site_number as FE
+water_feols_2b <- feols(log_total_se ~ gage + log_discharge + season | usgs_site_number, data = water_se_2)
+summary(water_feols_2b)
+
+# Multiple Linear Model: gage and discharge with year and usgs_site_number as FE
+water_feols_2c <- feols(log_total_se ~ gage + log_discharge + season | year + usgs_site_number, data = water_se_2)
+summary(water_feols_2c)
+
+modelsummary(water_feols_2a, output = "gt") %>% 
   tab_header(title = "Fixed-Effects Regression Results",
              subtitle = "Explanatory Variables: gage and discharge")
 
+# Create a table of model option performance
+model_2 <- c("year", "usgs_site_number", "year + usgs_site_number")
+adj_r2_2 <-as.double(c(fitstat(water_feols_2a, "ar2"), fitstat(water_feols_2b, "ar2"), fitstat(water_feols_2c, "ar2")))
+wi_r2_2 <- as.double(c(fitstat(water_feols_2a, "wr2"), fitstat(water_feols_2b, "wr2"), fitstat(water_feols_2c, "wr2")))
+rmse_2 <- as.double(c(fitstat(water_feols_2a, "rmse"), fitstat(water_feols_2b, "rmse"), fitstat(water_feols_2c, "rmse")))
+
+water_feols_2_fe_summary <- data.frame(model = model_2,
+                                       adj_r2 = adj_r2_2,
+                                       within_r2 = wi_r2_2,
+                                       rmse = rmse_2)
+
+
+# Create a table of final model with different log transformations
+model_2 <- c("year", "usgs_site_number", "year + usgs_site_number")
+adj_r2_2 <-as.double(c(fitstat(water_feols_2a, "ar2"), fitstat(water_feols_2b, "ar2"), fitstat(water_feols_2c, "ar2")))
+wi_r2_2 <- as.double(c(fitstat(water_feols_2a, "wr2"), fitstat(water_feols_2b, "wr2"), fitstat(water_feols_2c, "wr2")))
+rmse_2 <- as.double(c(fitstat(water_feols_2a, "rmse"), fitstat(water_feols_2b, "rmse"), fitstat(water_feols_2c, "rmse")))
+
+water_feols_2_fe_summary <- data.frame(model = model_2,
+                                       adj_r2 = adj_r2_2,
+                                       within_r2 = wi_r2_2,
+                                       rmse = rmse_2)
+
+```
+
+The model contains 55 observations, comprised of 25 from the Spring and 30 from the Fall. The model was first run with just year as the fixed effect, next with just usgs_site_number as the fixed effect, and finally with both year and usgs_site_number as fixed effects. The log-transformed dischange and total_se variables were used as the scatter matrix and established literature suggests that this is the most appropriate data treatment (a more robust analysis of these variables was reserved for the final model). Initial review of model performance suggested that year and usgs_site_number together as the fixed effect was preferable based on the adjusted R^2^, within R^2^, and RMSE, thus that model was chosen to more forward with (further evaluation of assumptions is below) **(Table water_feols_2_fe_summary)**. However, this model has the worst performance in terms of explanatory variable significance of any of the three.
+
+In regards to the other proposed models, the usgs_site_number fixed effect model and the year fixed effect model both had a favorable adjusted R^2^ and explanatory variable significance. The usgs_site_number model had favorable within R^2^ and RMSE, but was set aside due to scope and a desire to explain as much fixed effect as possible. The year model had a favorable adjusted R^2^, however, the RMSE was the highest of the models and the within R^2^ was suspiciosuly high, thus this model was not evaluated further. Therefore the proposed final model was based off two explanatory variables (gage and discharge), one dummy variable (season), and two fixed effects (year and usgs_site_number). 
+
+```{r Gage and Discharge Model Log Transformation Options}
+
+# log_total_se + log_discharge
+water_feols_2c_log.log <- feols(log_total_se ~ gage + log_discharge + season | year + usgs_site_number, data = water_se_2)
+summary(water_feols_2c_log.log)
+
+# log_total_se + discharge
+water_feols_2c_log.dis <- feols(log_total_se ~ gage + discharge + season | year + usgs_site_number, data = water_se_2)
+summary(water_feols_2c_log.dis)
+
+# total_se + log_discharge
+water_feols_2c_se.log <- feols(total_se ~ gage + log_discharge + season | year + usgs_site_number, data = water_se_2)
+summary(water_feols_2c_se.log)
+
+# total_se + discharge
+water_feols_2c_se.dis <- feols(total_se ~ gage + discharge + season | year + usgs_site_number, data = water_se_2)
+summary(water_feols_2c_se.dis)
+
+# Create a table of model option performance
+model_2_transformation <- c("log_total_se + log_discharge", "log_total_se + discharge", "total_se + log_discharge", "total_se + discharge")
+adj_r2_transformation <-as.double(c(fitstat(water_feols_2c_log.log, "ar2"), 
+                                    fitstat(water_feols_2c_log.dis, "ar2"),
+                                    fitstat(water_feols_2c_se.log, "ar2"),
+                                    fitstat(water_feols_2c_se.dis, "ar2")))
+wi_r2_transformation <- as.double(c(fitstat(water_feols_2c_log.log, "wr2"), 
+                                    fitstat(water_feols_2c_log.dis, "wr2"),
+                                    fitstat(water_feols_2c_se.log, "wr2"), 
+                                    fitstat(water_feols_2c_se.dis, "wr2")))
+rmse_transformation <- as.double(c(fitstat(water_feols_2c_log.log, "rmse"), 
+                                   fitstat(water_feols_2c_log.dis, "rmse"),
+                                    fitstat(water_feols_2c_se.log, "rmse"), 
+                                   fitstat(water_feols_2c_se.dis, "rmse")))
+
+water_feols_2_trans_summary <- data.frame(model = model_2_transformation,
+                                       adj_r2 = adj_r2_transformation,
+                                       within_r2 = wi_r2_transformation,
+                                       rmse = rmse_transformation)
+
+water_feols_2_trans_summary
+
+```
+
+As suggested above, log transformations of total_se and discharge were evaluated to determine which may provide the strongest model **(Table water_feols_2_trans_summary)**. Transforming both variables offered the strongest model based on adjusted R^2^, within R^2^, RMSE, and explanatory variable significance, however, performance was only marginally greater than all other variations. In fact, the adjusted R^2^ values for all four tested combinations ranged from ***0.823 to 0.973***. Within R^2^ and RMSE were also similar as seen in **Table water_feols_2_trans_summary**. Transforming both variables provided the strongest explanatory variable significance, although the significance is only marginal. Nonetheless, although it is clear that logarithmically transforming total_se and discharge only marginally increased final model performance, the transformation was kept in the final model.
+
+```{r Final Gage and Discharge Model}
+
+# Final MLR
+water_feols_2 <- feols(log_total_se ~ gage + log_discharge + season | year + usgs_site_number, data = water_se_2)
+summary(water_feols_2)
+
+```
+
+The resulting final two-way fixed effect equations are as follows:
+
+*Symbolic Format*
+Y_{it} = $\beta_1 X_{1it} + $\beta_2 X_{2it} + $\gamma D1_{i} + $\alpha_1 + $\lambda_t + u_{it}
+
+*Variable Format*
+ln(total_se) = $\beta_1 gage + $\beta_2 ln(discharge) + $\gamma season + $\alpha_1 + $\lambda_t + u_{it}
+
+*Season Equation*
+log(total_se) = `coef(water_feols_2)[1]`gage + `coef(water_feols_2)[2]`ln(discharge) + `coef(water_feols_2)[3]`spring + $\alpha_1 + $\lambda_t + u_{it}
+
+*Spring Equation*
+log(total_se) = `coef(water_feols_2)[1]`gage + `coef(water_feols_2)[2]`ln(discharge) + `coef(water_feols_2)[3]`spring + $\alpha_1 + $\lambda_t + u_{it}
+
+*Fall Equation*
+log(total_se) = `coef(water_feols_2)[1]`gage + `coef(water_feols_2)[2]`ln(discharge) + `coef(water_feols_2)[3]`spring + $\alpha_1 + $\lambda_t + u_{it}
+
+```{r Gage and Discharge Residual vs Fitted}
+
+# Gather residuals
+water_se_2$water_feols_2.res = resid(water_feols_2, na.action = na.exclude)
+
+# Generate fitted values
+water_se_2$water_feols_2.fit = fitted(water_feols_2, na.action = na.exclude)
+
+# Scatterplot of residuals versus fitted values
+res_vs_fit_2 <- ggplot(water_se_2, aes(x = water_feols_2.fit, y = water_feols_2.res)) +
+  geom_point() +
+  geom_hline(yintercept = 0, col = "red", lwd = 1) +
+    geom_text_repel(data = water_se_2 %>% filter(abs(water_feols_2.res) > 0.5),
+                  aes(x = water_feols_2.fit, y = water_feols_2.res,
+                      label = site_name), col='blue',
+                  nudge_x = -1.5) +
+  labs(title = "Model 2 Residual vs Fitted Plot",
+       subtitle = "Explanatory Variables: ln(discharge) and gage",
+       x = "Fitted Value",
+       y = "Residuals") +
+  kukulagoh_theme
+
+res_vs_fit_2
+
+```
+
+
+```{r Gage and Discharge Other Assumptions, eval = FALSE}
+
+# Shapiro Wilk test
+shapiro.test(resid(water_feols_2))
+
+# Conduct VIF test
+vif(water_feols_2) ##### **THIS DOESNT WORK**
+
+```
+
+A Shapiro Wilk test of the model residuals reveals that they are not likely normally distributed (W = `round(shapiro.test(resid(water_feols_2))$statistic, 3)`, p-value = `signif(shapiro.test(resid(water_feols_2))$p.value, 3)`).
+
+### Gage + Discharge + Temperature
+
+```{r Gage and Discharge and Temperature Assumptions, eval = FALSE}
+
+# Conduct VIF test
+vif(water_feols_2)
+
+# Gather residuals
+water_se$water_feols_2.res = resid(water_feols_2, na.action = na.exclude)
+
+# Generate fitted values
+water_se$water_feols_2.fit = fitted(water_feols_2, na.action = na.exclude)
+
+# Scatterplot of residuals versus fitted values
+res_vs_fit_2 <- ggplot(water_se, aes(x = water_feols_2.fit, y = water_feols_2.res)) +
+  geom_point() +
+  geom_hline(yintercept = 0, col = "red", lwd = 1) +
+  ggtitle("Model 2 Residual vs Fitted Plot") +
+  xlab("Fitted Risk Score") + ylab("Residuals") + theme_classic()
+res_vs_fit_2
+
+# # Scatterplot of measurements with an absolute residual greater than 5
+# res_outliers <- ggplot(water_se, aes(x = water_feols_1.fit, y = water_feols_1.res)) +
+#   geom_point() +
+#   geom_hline(yintercept = 0, col = "red", lwd = 1) +
+#   geom_text_repel(data = water_se %>% filter(abs(water_feols_1.res) > 5),
+#                   aes(x = water_feols_1.fit, y = water_feols_1.res,
+#                       label = site_name), col='blue',
+#                   nudge_x = -1.5) +
+#   labs(x = "Fitted Risk Score",
+#        y = "Residuals",
+#        title = "Model 1 Residual vs Fitted Plot",
+#        subtitle = "Counties with residuals greater than five") +
+#   theme_classic() +
+#   theme(plot.title = element_text(hjust = 0.5),
+#         plot.subtitle = element_text(hjust = 0.5))
+# res_outliers
+
+```
+
+``` {r Gage, Discharge, and Temperature Model, eval = FALSE}
+
 # Multiple Linear Model: gage, discharge, and temperature
-water_feols_3 <- feols(total_se ~ gage + discharge + temperature + season | year, data = water_se, cluster = ~usgs_site_number)
+water_feols_3 <- feols(total_se ~ gage + log_discharge + temperature + season | year, data = water_se, cluster = ~usgs_site_number)
 summary(water_feols_3) 
 
 glance(water_feols_3) %>% 
@@ -671,7 +909,7 @@ glance(water_feols_3) %>%
 
 ```
 
-```{r wq_lm_tables}
+```{r wq_lm_tables, eval = FALSE}
 
 # Summary statistics for model
 lm_summary_table <- water_feols_1 %>% select(r.squared:p.value) %>% 
@@ -707,47 +945,6 @@ lm_summary_table
 ```
 
 
-```{r model_1_assumptions}
-
-# Conduct VIF test
-vif(water_feols_1)
-
-# Gather residuals
-water_se$water_feols_1.res = resid(water_feols_1, na.action = na.exclude)
-
-# Generate fitted values
-water_se$water_feols_1.fit = fitted(water_feols_1, na.action = na.exclude)
-
-# Scatterplot of residuals versus fitted values
-res_vs_fit <- ggplot(water_se, aes(x = water_feols_1.fit, y = water_feols_1.res)) +
-  geom_point() +
-  geom_hline(yintercept = 0, col = "red", lwd = 1) +
-  ggtitle("Model 1 Residual vs Fitted Plot") +
-  xlab("Fitted Risk Score") + ylab("Residuals") + theme_classic()
-res_vs_fit
-
-install.packages("ggrepel")
-library(ggrepel)
-
-# # Scatterplot of measurements with an absolute residual greater than 5
-# res_outliers <- ggplot(water_se, aes(x = water_feols_1.fit, y = water_feols_1.res)) +
-#   geom_point() +
-#   geom_hline(yintercept = 0, col = "red", lwd = 1) +
-#   geom_text_repel(data = water_se %>% filter(abs(water_feols_1.res) > 5),
-#                   aes(x = water_feols_1.fit, y = water_feols_1.res,
-#                       label = site_name), col='blue',
-#                   nudge_x = -1.5) +
-#   labs(x = "Fitted Risk Score",
-#        y = "Residuals",
-#        title = "Model 1 Residual vs Fitted Plot",
-#        subtitle = "Counties with residuals greater than five") +
-#   theme_classic() +
-#   theme(plot.title = element_text(hjust = 0.5),
-#         plot.subtitle = element_text(hjust = 0.5))
-# res_outliers
-
-```
-
 ### Stuff for office hours
 
 ```{r}
@@ -755,7 +952,22 @@ library(ggrepel)
 water_processed_stats_table
 total_se_all_years
 view(water_se)
+view(water_data_counts)
+
+#shapiro_wilk_tests
 
 wq_scatter_matrix_spring
 
 ```
+
+### Limitations
+
+Data availability: not enough explanatory variables especially ones that are KNOWN to be important (DOM, pH namely)
+
+Insufficient resolution in samples collected over time
+- Had to merge data across years which dilutes or potentially enhances effects. Metal concentrations are known to vary significantly with season, which is why season was included as a dummy, however, they can also significantly vary year-to-year.
+
+
+### THINGS TO DISCUSS
+
+Non-normal data with discharge, why it is usually skewed and is usually logged in models

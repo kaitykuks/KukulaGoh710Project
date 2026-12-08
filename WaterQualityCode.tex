@@ -1,0 +1,1643 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{longtable}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{anyfontsize}
+\usepackage{multirow}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Water Quality Code},
+  pdfauthor={Kaitlyn Kukula},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Water Quality Code}
+\author{Kaitlyn Kukula}
+\date{2026-12-08}
+
+\begin{document}
+\maketitle
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{rm}\NormalTok{(}\AttributeTok{list=}\FunctionTok{ls}\NormalTok{())}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Bio Stuff}\label{bio-stuff}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Importing raw dataset}
+\CommentTok{\#bio\_raw \textless{}{-} read.csv("\textasciitilde{}/KukulaGoh710Project/Data/Raw/USGS\_Se\_Raw\_Bio\_Data.csv", skip = 1)}
+\NormalTok{bio\_raw }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(}\StringTok{"Data/Raw/USGS\_Se\_Raw\_Bio\_Data.csv"}\NormalTok{, }\AttributeTok{skip =} \DecValTok{1}\NormalTok{)}
+
+\CommentTok{\# Data wrangling}
+\NormalTok{bio\_processed }\OtherTok{\textless{}{-}}\NormalTok{ bio\_raw }\SpecialCharTok{\%\textgreater{}\%}
+\NormalTok{  janitor}\SpecialCharTok{::}\FunctionTok{clean\_names}\NormalTok{() }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{separate\_wider\_delim}\NormalTok{(datetime\_collected\_start, }\AttributeTok{delim =} \StringTok{" "}\NormalTok{, }\AttributeTok{names =} \FunctionTok{c}\NormalTok{(}\StringTok{"date"}\NormalTok{, }\StringTok{"time"}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{date =} \FunctionTok{mdy}\NormalTok{(date)) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{select}\NormalTok{(usgs\_universal\_id}\SpecialCharTok{:}\NormalTok{date, organism\_length\_mm}\SpecialCharTok{:}\NormalTok{remarks)}
+
+\FunctionTok{unique}\NormalTok{(bio\_processed}\SpecialCharTok{$}\NormalTok{sample\_matrix)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##  [1] "Fish_EGG"   "Fish_MSC"   "Fish_LVR"   "Fish_CAR"   "Fish_WB"   
+##  [6] "Fish_TST"   NA           "Mussel_MTL" "Mussel_FOO" "Mussel_DIG"
+## [11] "Mussel_CAR" "Mussel_GIL"
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# I think this is what it is but might want to double check, i couldn\textquotesingle{}t find these exact codes in the metadata but it did mention that they tested different tissues }
+
+\CommentTok{\# EGG = Ovaries + eggs, MSC = muscle, LVR = liver, CAR = carcass, WB = whole body, TST =  Testes}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Water Stuff}\label{water-stuff}
+
+\subsubsection{Datasets}\label{datasets}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Importing raw datasets}
+\NormalTok{water\_raw }\OtherTok{\textless{}{-}} \FunctionTok{read\_csv}\NormalTok{(}\StringTok{"Data/Raw/USGS\_Se\_Raw\_Water\_Data.csv"}\NormalTok{, }\AttributeTok{skip =} \DecValTok{1}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%} 
+\NormalTok{  janitor}\SpecialCharTok{::}\FunctionTok{clean\_names}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Rows: 716 Columns: 26
+## -- Column specification --------------------------------------------------------
+## Delimiter: ","
+## chr (17): Sample date, Sample time, Season ID, USGS site number, Site name, ...
+## dbl  (9): Result, MDL, MRL, Spike_Level (µg/L), Recovery (%), Upper_Control_...
+## 
+## i Use `spec()` to retrieve the full column specification for this data.
+## i Specify the column types or set `show_col_types = FALSE` to quiet this message.
+\end{verbatim}
+
+\begin{verbatim}
+## Warning in warn_micro_mu(string = string, replace = replace): Watch out!  The mu or micro symbol is in the input string, and may have been converted to 'm' while 'u' may have been expected.  Consider adding the following to the `replace` argument:
+## The following characters are in the names to clean but are not replaced: \u00b5
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Import location data}
+\NormalTok{location\_dict }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(}\StringTok{"Data/Raw/USGS\_All\_Data\_Tables.xlsx"}\NormalTok{,}
+    \AttributeTok{sheet =} \StringTok{"Table2\_Site{-}Dictionary"}\NormalTok{,}
+    \AttributeTok{skip =} \DecValTok{1}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%} 
+\NormalTok{  janitor}\SpecialCharTok{::}\FunctionTok{clean\_names}\NormalTok{()}
+
+\CommentTok{\# Initial data wrangling}
+\NormalTok{sediment\_holder }\OtherTok{\textless{}{-}}\NormalTok{ bio\_processed }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{filter}\NormalTok{(simplified\_sample\_type }\SpecialCharTok{==} \StringTok{"sediment"}\NormalTok{,}
+\NormalTok{         results\_calculation }\SpecialCharTok{!=} \StringTok{"average"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{select}\NormalTok{(usgs\_universal\_id}\SpecialCharTok{:}\NormalTok{site\_id, date, analyte, results\_calculation, result\_value\_mg\_kg) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{analyte =} \FunctionTok{case\_when}\NormalTok{(analyte }\SpecialCharTok{==} \StringTok{"Se"} \SpecialCharTok{\textasciitilde{}} \StringTok{"Se(part)"}\NormalTok{),}
+         \AttributeTok{site\_id =} \FunctionTok{case\_when}\NormalTok{(site\_id }\SpecialCharTok{==} \StringTok{"KR13D"} \SpecialCharTok{\textasciitilde{}} \StringTok{"KR13"}\NormalTok{,}
+                             \AttributeTok{.default =}\NormalTok{ site\_id))}
+
+\NormalTok{water\_processed }\OtherTok{\textless{}{-}}\NormalTok{ water\_raw }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{date =} \FunctionTok{mdy}\NormalTok{(sample\_date)) }\SpecialCharTok{\%\textgreater{}\%}            \CommentTok{\# format dates}
+  \FunctionTok{filter}\NormalTok{(sample\_type }\SpecialCharTok{==} \StringTok{"Environmental"}\NormalTok{,}
+\NormalTok{         analyte }\SpecialCharTok{!=} \StringTok{"Hg"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}           
+  \FunctionTok{left\_join}\NormalTok{(location\_dict, }\AttributeTok{by =} \StringTok{"site\_id"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}   \CommentTok{\# join lat/long data}
+  \FunctionTok{select}\NormalTok{(date, usgs\_site\_number, site\_name,      }\CommentTok{\# select relevant columns}
+\NormalTok{        site\_id, sample\_type}\SpecialCharTok{:}\NormalTok{qualifiers, }
+\NormalTok{        latitude, longitude) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{usgs\_site\_number =} \FunctionTok{case\_when}\NormalTok{(usgs\_site\_number }\SpecialCharTok{==} \StringTok{"12307750"} \SpecialCharTok{\textasciitilde{}} \StringTok{"12309500"}\NormalTok{,}
+\NormalTok{                                      usgs\_site\_number }\SpecialCharTok{==} \StringTok{"12303500"} \SpecialCharTok{\textasciitilde{}} \StringTok{"12304500"}\NormalTok{,}
+\NormalTok{                                      usgs\_site\_number }\SpecialCharTok{==} \StringTok{"12301919"} \SpecialCharTok{\textasciitilde{}} \StringTok{"12301933"}\NormalTok{,}
+                                      \AttributeTok{.default =}\NormalTok{ usgs\_site\_number))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: There was 1 warning in `mutate()`.
+## i In argument: `date = mdy(sample_date)`.
+## Caused by warning:
+## !  302 failed to parse.
+\end{verbatim}
+
+The original dataset contained three USGS sites that did not contain any
+gauge data (12307750, 12304500, and 12301933). These three sites were
+matched to the next closest USGS gauge station with at least discharge
+data available.
+
+Qualifiers: U - Result is \textless{} MDL J - \textgreater{} MDL but
+\textless{} MRL Z - idk but I think its okay to overlook it
+
+Daily data 00060: Discharge 00065: Gage height 00010: Water temperature
+{[}degC{]} 00400: pH 00095: specific conductance {[}uS/cm{]}
+
+Continuous data 00300: dissolve oxygen {[}mg/L{]} 32321: Pycocyanin
+relative fluorescence {[}RFU{]} 63680: turbidity 32315: Chlorophyll
+relative fluorescence {[}RFU{]}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#Create df of unique sites and dates}
+\NormalTok{continuous\_fcn\_df }\OtherTok{\textless{}{-}}\NormalTok{ water\_processed }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{filter}\NormalTok{(sample\_type }\SpecialCharTok{!=} \StringTok{"Se(part)"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{distinct}\NormalTok{(usgs\_site\_number, date) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{usgs\_site\_number\_full =} \FunctionTok{paste0}\NormalTok{(}\StringTok{"USGS{-}"}\NormalTok{, usgs\_site\_number)) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{select}\NormalTok{(usgs\_site\_number\_full, usgs\_site\_number, date) }
+
+ 
+\CommentTok{\#Function to pull gage height (00065) }
+\NormalTok{cont\_gage\_fcn }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(usgs\_site\_number\_full, date) \{}
+  
+\FunctionTok{tryCatch}\NormalTok{(\{}
+\NormalTok{ gage }\OtherTok{\textless{}{-}} \FunctionTok{read\_waterdata\_continuous}\NormalTok{(}
+    \AttributeTok{monitoring\_location\_id =}\NormalTok{ usgs\_site\_number\_full,}
+    \AttributeTok{parameter\_code =} \StringTok{"00065"}\NormalTok{,}
+    \AttributeTok{time =} \FunctionTok{as.POSIXct}\NormalTok{(}\FunctionTok{c}\NormalTok{(date, date}\SpecialCharTok{+}\DecValTok{1}\NormalTok{), }\AttributeTok{tzone =} \StringTok{"America/New\_York"}\NormalTok{),}
+    \AttributeTok{properties =} \StringTok{"value"}\NormalTok{)  }\SpecialCharTok{\%\textgreater{}\%} 
+   \FunctionTok{summarise}\NormalTok{(}\AttributeTok{gage =}\NormalTok{ (}\FunctionTok{mean}\NormalTok{(value)))}
+ 
+ \FunctionTok{return}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(gage))\},}
+ 
+ \AttributeTok{error =} \ControlFlowTok{function}\NormalTok{(e) \{}
+    \FunctionTok{message}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Failed to retrieve site:"}\NormalTok{, usgs\_site\_number\_full))}
+    \FunctionTok{return}\NormalTok{(}\ConstantTok{NULL}\NormalTok{)}
+\NormalTok{  \})}
+    
+\NormalTok{\}}
+
+\NormalTok{continuous\_fcn\_df }\OtherTok{\textless{}{-}}\NormalTok{ continuous\_fcn\_df }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{gage =} \FunctionTok{map2}\NormalTok{(usgs\_site\_number\_full, date, cont\_gage\_fcn)) }
+
+
+\CommentTok{\#Function to pull discharge (00060)}
+\NormalTok{cont\_discharge\_fcn }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(usgs\_site\_number\_full, date) \{}
+
+\FunctionTok{tryCatch}\NormalTok{(\{}
+\NormalTok{ discharge }\OtherTok{\textless{}{-}} \FunctionTok{read\_waterdata\_continuous}\NormalTok{(}
+    \AttributeTok{monitoring\_location\_id =}\NormalTok{ usgs\_site\_number\_full,}
+    \AttributeTok{parameter\_code =} \StringTok{"00060"}\NormalTok{,}
+    \AttributeTok{time =} \FunctionTok{as.POSIXct}\NormalTok{(}\FunctionTok{c}\NormalTok{(date, date}\SpecialCharTok{+}\DecValTok{1}\NormalTok{), }\AttributeTok{tzone =} \StringTok{"America/New\_York"}\NormalTok{),}
+    \AttributeTok{properties =} \StringTok{"value"}\NormalTok{)  }\SpecialCharTok{\%\textgreater{}\%}
+   \FunctionTok{summarise}\NormalTok{(}\AttributeTok{discharge =}\NormalTok{ (}\FunctionTok{mean}\NormalTok{(value)))}
+
+ \FunctionTok{return}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(discharge))\},}
+
+ \AttributeTok{error =} \ControlFlowTok{function}\NormalTok{(e) \{}
+    \FunctionTok{message}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Failed to retrieve site:"}\NormalTok{, usgs\_site\_number\_full))}
+    \FunctionTok{return}\NormalTok{(}\ConstantTok{NULL}\NormalTok{)}
+\NormalTok{  \})}
+
+\NormalTok{\}}
+
+\NormalTok{continuous\_fcn\_df }\OtherTok{\textless{}{-}}\NormalTok{ continuous\_fcn\_df }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{discharge =} \FunctionTok{map2}\NormalTok{(usgs\_site\_number\_full, date, cont\_discharge\_fcn))}
+
+
+\CommentTok{\#Function to pull pH (00400)}
+\NormalTok{cont\_pH\_fcn }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(usgs\_site\_number\_full, date) \{}
+
+\FunctionTok{tryCatch}\NormalTok{(\{}
+\NormalTok{ pH }\OtherTok{\textless{}{-}} \FunctionTok{read\_waterdata\_continuous}\NormalTok{(}
+    \AttributeTok{monitoring\_location\_id =}\NormalTok{ usgs\_site\_number\_full,}
+    \AttributeTok{parameter\_code =} \StringTok{"00400"}\NormalTok{,}
+    \AttributeTok{time =} \FunctionTok{as.POSIXct}\NormalTok{(}\FunctionTok{c}\NormalTok{(date, date}\SpecialCharTok{+}\DecValTok{1}\NormalTok{), }\AttributeTok{tzone =} \StringTok{"America/New\_York"}\NormalTok{),}
+    \AttributeTok{properties =} \StringTok{"value"}\NormalTok{)  }\SpecialCharTok{\%\textgreater{}\%}
+   \FunctionTok{summarise}\NormalTok{(}\AttributeTok{pH =}\NormalTok{ (}\FunctionTok{mean}\NormalTok{(value)))}
+
+ \FunctionTok{return}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(pH))\},}
+
+ \AttributeTok{error =} \ControlFlowTok{function}\NormalTok{(e) \{}
+    \FunctionTok{message}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Failed to retrieve site:"}\NormalTok{, usgs\_site\_number\_full))}
+    \FunctionTok{return}\NormalTok{(}\ConstantTok{NULL}\NormalTok{)}
+\NormalTok{  \})}
+
+\NormalTok{\}}
+
+\NormalTok{continuous\_fcn\_df }\OtherTok{\textless{}{-}}\NormalTok{ continuous\_fcn\_df }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{pH =} \FunctionTok{map2}\NormalTok{(usgs\_site\_number\_full, date, cont\_pH\_fcn))}
+
+
+\CommentTok{\#Function to pull DO (00300)}
+\NormalTok{cont\_DO\_fcn }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(usgs\_site\_number\_full, date) \{}
+
+\FunctionTok{tryCatch}\NormalTok{(\{}
+\NormalTok{ DO }\OtherTok{\textless{}{-}} \FunctionTok{read\_waterdata\_continuous}\NormalTok{(}
+    \AttributeTok{monitoring\_location\_id =}\NormalTok{ usgs\_site\_number\_full,}
+    \AttributeTok{parameter\_code =} \StringTok{"00300"}\NormalTok{,}
+    \AttributeTok{time =} \FunctionTok{as.POSIXct}\NormalTok{(}\FunctionTok{c}\NormalTok{(date, date}\SpecialCharTok{+}\DecValTok{1}\NormalTok{), }\AttributeTok{tzone =} \StringTok{"America/New\_York"}\NormalTok{),}
+    \AttributeTok{properties =} \StringTok{"value"}\NormalTok{)  }\SpecialCharTok{\%\textgreater{}\%}
+   \FunctionTok{summarise}\NormalTok{(}\AttributeTok{DO =}\NormalTok{ (}\FunctionTok{mean}\NormalTok{(value)))}
+
+ \FunctionTok{return}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(DO))\},}
+
+ \AttributeTok{error =} \ControlFlowTok{function}\NormalTok{(e) \{}
+    \FunctionTok{message}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Failed to retrieve site:"}\NormalTok{, usgs\_site\_number\_full))}
+    \FunctionTok{return}\NormalTok{(}\ConstantTok{NULL}\NormalTok{)}
+\NormalTok{  \})}
+
+\NormalTok{\}}
+
+\NormalTok{continuous\_fcn\_df }\OtherTok{\textless{}{-}}\NormalTok{ continuous\_fcn\_df }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{DO =} \FunctionTok{map2}\NormalTok{(usgs\_site\_number\_full, date, cont\_DO\_fcn))}
+
+
+\CommentTok{\#Function to pull pycocyanin (32321)}
+\NormalTok{cont\_pycocyanin\_fcn }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(usgs\_site\_number\_full, date) \{}
+
+\FunctionTok{tryCatch}\NormalTok{(\{}
+\NormalTok{ pycocyanin }\OtherTok{\textless{}{-}} \FunctionTok{read\_waterdata\_continuous}\NormalTok{(}
+    \AttributeTok{monitoring\_location\_id =}\NormalTok{ usgs\_site\_number\_full,}
+    \AttributeTok{parameter\_code =} \StringTok{"32321"}\NormalTok{,}
+    \AttributeTok{time =} \FunctionTok{as.POSIXct}\NormalTok{(}\FunctionTok{c}\NormalTok{(date, date}\SpecialCharTok{+}\DecValTok{1}\NormalTok{), }\AttributeTok{tzone =} \StringTok{"America/New\_York"}\NormalTok{),}
+    \AttributeTok{properties =} \StringTok{"value"}\NormalTok{)  }\SpecialCharTok{\%\textgreater{}\%}
+   \FunctionTok{summarise}\NormalTok{(}\AttributeTok{pycocyanin =}\NormalTok{ (}\FunctionTok{mean}\NormalTok{(value)))}
+
+ \FunctionTok{return}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(pycocyanin))\},}
+
+ \AttributeTok{error =} \ControlFlowTok{function}\NormalTok{(e) \{}
+    \FunctionTok{message}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Failed to retrieve site:"}\NormalTok{, usgs\_site\_number\_full))}
+    \FunctionTok{return}\NormalTok{(}\ConstantTok{NULL}\NormalTok{)}
+\NormalTok{  \})}
+
+\NormalTok{\}}
+
+\NormalTok{continuous\_fcn\_df }\OtherTok{\textless{}{-}}\NormalTok{ continuous\_fcn\_df }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{pycocyanin =} \FunctionTok{map2}\NormalTok{(usgs\_site\_number\_full, date, cont\_pycocyanin\_fcn))}
+
+
+\CommentTok{\#Function to pull turbidity (63680)}
+\NormalTok{cont\_turbidity\_fcn }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(usgs\_site\_number\_full, date) \{}
+
+\FunctionTok{tryCatch}\NormalTok{(\{}
+\NormalTok{ turbidity }\OtherTok{\textless{}{-}} \FunctionTok{read\_waterdata\_continuous}\NormalTok{(}
+    \AttributeTok{monitoring\_location\_id =}\NormalTok{ usgs\_site\_number\_full,}
+    \AttributeTok{parameter\_code =} \StringTok{"63680"}\NormalTok{,}
+    \AttributeTok{time =} \FunctionTok{as.POSIXct}\NormalTok{(}\FunctionTok{c}\NormalTok{(date, date}\SpecialCharTok{+}\DecValTok{1}\NormalTok{), }\AttributeTok{tzone =} \StringTok{"America/New\_York"}\NormalTok{),}
+    \AttributeTok{properties =} \StringTok{"value"}\NormalTok{)  }\SpecialCharTok{\%\textgreater{}\%}
+   \FunctionTok{summarise}\NormalTok{(}\AttributeTok{turbidity =}\NormalTok{ (}\FunctionTok{mean}\NormalTok{(value)))}
+
+ \FunctionTok{return}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(turbidity))\},}
+
+ \AttributeTok{error =} \ControlFlowTok{function}\NormalTok{(e) \{}
+    \FunctionTok{message}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Failed to retrieve site:"}\NormalTok{, usgs\_site\_number\_full))}
+    \FunctionTok{return}\NormalTok{(}\ConstantTok{NULL}\NormalTok{)}
+\NormalTok{  \})}
+
+\NormalTok{\}}
+
+\NormalTok{continuous\_fcn\_df }\OtherTok{\textless{}{-}}\NormalTok{ continuous\_fcn\_df }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{turbidity =} \FunctionTok{map2}\NormalTok{(usgs\_site\_number\_full, date, cont\_turbidity\_fcn))}
+
+
+\CommentTok{\#Function to pull chlorophyll (32315)}
+\NormalTok{cont\_chlorophyll\_fcn }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(usgs\_site\_number\_full, date) \{}
+
+\FunctionTok{tryCatch}\NormalTok{(\{}
+\NormalTok{ chlorophyll }\OtherTok{\textless{}{-}} \FunctionTok{read\_waterdata\_continuous}\NormalTok{(}
+    \AttributeTok{monitoring\_location\_id =}\NormalTok{ usgs\_site\_number\_full,}
+    \AttributeTok{parameter\_code =} \StringTok{"32315"}\NormalTok{,}
+    \AttributeTok{time =} \FunctionTok{as.POSIXct}\NormalTok{(}\FunctionTok{c}\NormalTok{(date, date}\SpecialCharTok{+}\DecValTok{1}\NormalTok{), }\AttributeTok{tzone =} \StringTok{"America/New\_York"}\NormalTok{),}
+    \AttributeTok{properties =} \StringTok{"value"}\NormalTok{)  }\SpecialCharTok{\%\textgreater{}\%}
+   \FunctionTok{summarise}\NormalTok{(}\AttributeTok{chlorophyll =}\NormalTok{ (}\FunctionTok{mean}\NormalTok{(value)))}
+
+ \FunctionTok{return}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(chlorophyll))\},}
+
+ \AttributeTok{error =} \ControlFlowTok{function}\NormalTok{(e) \{}
+    \FunctionTok{message}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Failed to retrieve site:"}\NormalTok{, usgs\_site\_number\_full))}
+    \FunctionTok{return}\NormalTok{(}\ConstantTok{NULL}\NormalTok{)}
+\NormalTok{  \})}
+
+\NormalTok{\}}
+
+\NormalTok{continuous\_fcn\_df }\OtherTok{\textless{}{-}}\NormalTok{ continuous\_fcn\_df }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{chlorophyll =} \FunctionTok{map2}\NormalTok{(usgs\_site\_number\_full, date, cont\_chlorophyll\_fcn))}
+
+
+\CommentTok{\#Function to pull temperature (00010)}
+\NormalTok{cont\_temperature\_fcn }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(usgs\_site\_number\_full, date) \{}
+
+\FunctionTok{tryCatch}\NormalTok{(\{}
+\NormalTok{ temperature }\OtherTok{\textless{}{-}} \FunctionTok{read\_waterdata\_continuous}\NormalTok{(}
+    \AttributeTok{monitoring\_location\_id =}\NormalTok{ usgs\_site\_number\_full,}
+    \AttributeTok{parameter\_code =} \StringTok{"00010"}\NormalTok{,}
+    \AttributeTok{time =} \FunctionTok{as.POSIXct}\NormalTok{(}\FunctionTok{c}\NormalTok{(date, date}\SpecialCharTok{+}\DecValTok{1}\NormalTok{), }\AttributeTok{tzone =} \StringTok{"America/New\_York"}\NormalTok{),}
+    \AttributeTok{properties =} \StringTok{"value"}\NormalTok{)  }\SpecialCharTok{\%\textgreater{}\%}
+   \FunctionTok{summarise}\NormalTok{(}\AttributeTok{temperature =}\NormalTok{ (}\FunctionTok{mean}\NormalTok{(value)))}
+
+ \FunctionTok{return}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(temperature))\},}
+
+ \AttributeTok{error =} \ControlFlowTok{function}\NormalTok{(e) \{}
+    \FunctionTok{message}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Failed to retrieve site:"}\NormalTok{, usgs\_site\_number\_full))}
+    \FunctionTok{return}\NormalTok{(}\ConstantTok{NULL}\NormalTok{)}
+\NormalTok{  \})}
+
+\NormalTok{\}}
+
+\NormalTok{continuous\_fcn\_df }\OtherTok{\textless{}{-}}\NormalTok{ continuous\_fcn\_df }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{temperature =} \FunctionTok{map2}\NormalTok{(usgs\_site\_number\_full, date, cont\_temperature\_fcn))}
+
+
+\CommentTok{\#Function to pull conductance (00095)}
+\NormalTok{cont\_conductance\_fcn }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(usgs\_site\_number\_full, date) \{}
+
+\FunctionTok{tryCatch}\NormalTok{(\{}
+\NormalTok{ conductance }\OtherTok{\textless{}{-}} \FunctionTok{read\_waterdata\_continuous}\NormalTok{(}
+    \AttributeTok{monitoring\_location\_id =}\NormalTok{ usgs\_site\_number\_full,}
+    \AttributeTok{parameter\_code =} \StringTok{"00095"}\NormalTok{,}
+    \AttributeTok{time =} \FunctionTok{as.POSIXct}\NormalTok{(}\FunctionTok{c}\NormalTok{(date, date}\SpecialCharTok{+}\DecValTok{1}\NormalTok{), }\AttributeTok{tzone =} \StringTok{"America/New\_York"}\NormalTok{),}
+    \AttributeTok{properties =} \StringTok{"value"}\NormalTok{)  }\SpecialCharTok{\%\textgreater{}\%}
+   \FunctionTok{summarise}\NormalTok{(}\AttributeTok{conductance =}\NormalTok{ (}\FunctionTok{mean}\NormalTok{(value)))}
+
+ \FunctionTok{return}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(conductance))\},}
+
+ \AttributeTok{error =} \ControlFlowTok{function}\NormalTok{(e) \{}
+    \FunctionTok{message}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Failed to retrieve site:"}\NormalTok{, usgs\_site\_number\_full))}
+    \FunctionTok{return}\NormalTok{(}\ConstantTok{NULL}\NormalTok{)}
+\NormalTok{  \})}
+
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Exploration, Visualization, and Data
+Summaries}\label{exploration-visualization-and-data-summaries}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Summary stats of processed data}
+
+\NormalTok{water\_processed\_stats }\OtherTok{\textless{}{-}}\NormalTok{ water\_processed }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{summarise}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Total observations}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{length}\NormalTok{(water\_processed), }\CommentTok{\# Total number of observations in the dataset}
+            \StringTok{\textasciigrave{}}\AttributeTok{Number of study sites}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{n\_distinct}\NormalTok{(site\_name), }\CommentTok{\# Number of study sites}
+            \StringTok{\textasciigrave{}}\AttributeTok{Number of associated USGS gage stations}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{n\_distinct}\NormalTok{(usgs\_site\_number), }\CommentTok{\# Number of USGS gage station sites}
+            \StringTok{\textasciigrave{}}\AttributeTok{Number of Se species analyzed}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{n\_distinct}\NormalTok{(analyte), }\CommentTok{\# Number of analytes in the dataset}
+            \StringTok{\textasciigrave{}}\AttributeTok{Number of years with observations}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{n\_distinct}\NormalTok{(}\FunctionTok{year}\NormalTok{(date))) }\SpecialCharTok{\%\textgreater{}\%} \CommentTok{\# Number of years with data available}
+  \CommentTok{\#mutate(\textasciigrave{}Percent of analytic results below method detection limit\textasciigrave{} = as.double(round((count(water\_processed \%\textgreater{}\% filter(str\_detect(qualifiers, "U")))/nrow(water\_processed))*100, 2))) \%\textgreater{}\% \# Percentage of results below MDL}
+  \FunctionTok{pivot\_longer}\NormalTok{(}\AttributeTok{cols =} \FunctionTok{everything}\NormalTok{(),}
+               \AttributeTok{names\_to =} \StringTok{"Metric"}\NormalTok{,}
+               \AttributeTok{values\_to =} \StringTok{"Count"}\NormalTok{)}
+
+\CommentTok{\# Fancy table}
+
+\NormalTok{water\_processed\_stats\_table }\OtherTok{\textless{}{-}}\NormalTok{ water\_processed\_stats }\SpecialCharTok{\%\textgreater{}\%} 
+\FunctionTok{gt}\NormalTok{() }\SpecialCharTok{\%\textgreater{}\%} 
+  
+  \FunctionTok{tab\_options}\NormalTok{(}\AttributeTok{table.width =} \FunctionTok{pct}\NormalTok{(}\DecValTok{80}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+  
+  \FunctionTok{cols\_width}\NormalTok{(}
+    \FunctionTok{c}\NormalTok{(Metric)}\SpecialCharTok{\textasciitilde{}} \FunctionTok{px}\NormalTok{(}\DecValTok{50}\NormalTok{), }\CommentTok{\#sets length column to 100 pixels}
+    \FunctionTok{everything}\NormalTok{() }\SpecialCharTok{\textasciitilde{}} \FunctionTok{px}\NormalTok{(}\DecValTok{50}\NormalTok{))}\SpecialCharTok{|\textgreater{}} \CommentTok{\#sets all other columns to 80 pxls}
+  
+  \FunctionTok{tab\_header}\NormalTok{(}
+    \AttributeTok{title =} \FunctionTok{md}\NormalTok{(}\StringTok{"Overview of Data in the USGS Water Quality Dataset"}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+ 
+  \FunctionTok{fmt\_number}\NormalTok{(}\AttributeTok{columns =} \FunctionTok{c}\NormalTok{(Metric), }\AttributeTok{decimals=}\DecValTok{2}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{fmt\_number}\NormalTok{(}\AttributeTok{columns =} \FunctionTok{c}\NormalTok{(Count), }\AttributeTok{decimals =} \DecValTok{0}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%} 
+
+\FunctionTok{cols\_label}\NormalTok{(}
+    \AttributeTok{Metric =} \StringTok{"Metric"}\NormalTok{,}
+    \AttributeTok{Count =} \StringTok{"Value"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  
+\FunctionTok{cols\_align}\NormalTok{(}
+    \AttributeTok{align =} \StringTok{"center"}\NormalTok{)}
+
+\NormalTok{water\_processed\_stats\_table}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{table}[t]
+\caption*{
+{\fontsize{20}{25}\selectfont  Overview of Data in the USGS Water Quality Dataset\fontsize{12}{15}\selectfont }
+} 
+\fontsize{12.0pt}{14.0pt}\selectfont
+\begin{tabular*}{0.8\linewidth}{@{\extracolsep{\fill}}>{\centering\arraybackslash}p{\dimexpr 37.50pt -2\tabcolsep-1.5\arrayrulewidth}>{\centering\arraybackslash}p{\dimexpr 37.50pt -2\tabcolsep-1.5\arrayrulewidth}}
+\toprule
+Metric & Value \\ 
+\midrule\addlinespace[2.5pt]
+Total observations & 12 \\ 
+Number of study sites & 9 \\ 
+Number of associated USGS gage stations & 7 \\ 
+Number of Se species analyzed & 7 \\ 
+Number of years with observations & 6 \\ 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Total dissolved Se concentrations in water samples from the Kootenai River watershed study area in the Spring}
+\NormalTok{total\_se\_all\_years }\OtherTok{\textless{}{-}}\NormalTok{ water\_processed }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{year =} \FunctionTok{year}\NormalTok{(date),}
+         \AttributeTok{month =} \FunctionTok{month}\NormalTok{(date),}
+         \AttributeTok{season =} \FunctionTok{case\_when}\NormalTok{(month }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{3}\NormalTok{,}\DecValTok{4}\NormalTok{,}\DecValTok{5}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Spring"}\NormalTok{,}
+\NormalTok{                            month }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{8}\NormalTok{,}\DecValTok{9}\NormalTok{,}\DecValTok{10}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Fall"}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{na.omit}\NormalTok{(season) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{select}\NormalTok{(month, year, season, site\_name, site\_id, analyte, result) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{group\_by}\NormalTok{(site\_name, year, season) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{total =} \FunctionTok{sum}\NormalTok{(result, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{ungroup}\NormalTok{() }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{arrange}\NormalTok{(year) }\SpecialCharTok{\%\textgreater{}\%} 
+  \CommentTok{\#filter(season == "Spring") \%\textgreater{}\% }
+  \FunctionTok{pivot\_wider}\NormalTok{(}\AttributeTok{names\_from =}\NormalTok{ year, }\AttributeTok{values\_from =}\NormalTok{ total)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## `summarise()` has grouped output by 'site_name', 'year'. You can override using
+## the `.groups` argument.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Summary statistics for dissolved Se concentrations in water samples from the Kootenai River watershed study area by season (across all study years, 2018{-}2023)}
+\NormalTok{se\_speciation\_watershed\_seasonal }\OtherTok{\textless{}{-}}\NormalTok{ water\_processed }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{year =} \FunctionTok{year}\NormalTok{(date),}
+         \AttributeTok{month =} \FunctionTok{month}\NormalTok{(date),}
+         \AttributeTok{season =} \FunctionTok{case\_when}\NormalTok{(month }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{3}\NormalTok{,}\DecValTok{4}\NormalTok{,}\DecValTok{5}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Spring"}\NormalTok{,}
+\NormalTok{                            month }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{8}\NormalTok{,}\DecValTok{9}\NormalTok{,}\DecValTok{10}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Fall"}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{na.omit}\NormalTok{(season) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{group\_by}\NormalTok{(analyte, season) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{n =} \FunctionTok{length}\NormalTok{(result),}
+            \AttributeTok{minimum =} \FunctionTok{min}\NormalTok{(result),}
+            \AttributeTok{q25 =} \FunctionTok{quantile}\NormalTok{(result, }\AttributeTok{probs =} \FloatTok{0.25}\NormalTok{),}
+            \AttributeTok{mean =} \FunctionTok{round}\NormalTok{(}\FunctionTok{mean}\NormalTok{(result), }\DecValTok{4}\NormalTok{),}
+            \AttributeTok{median =} \FunctionTok{median}\NormalTok{(result),}
+            \AttributeTok{q75 =} \FunctionTok{quantile}\NormalTok{(result, }\AttributeTok{probs =} \FloatTok{0.75}\NormalTok{),}
+            \AttributeTok{maximum =} \FunctionTok{max}\NormalTok{(result)) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\FunctionTok{across}\NormalTok{(}\FunctionTok{where}\NormalTok{(is.numeric), }\SpecialCharTok{\textasciitilde{}} \FunctionTok{round}\NormalTok{(.x, }\DecValTok{2}\NormalTok{)))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## `summarise()` has grouped output by 'analyte'. You can override using the
+## `.groups` argument.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Summed dissolved Se speciation in water samples in the Kootenai River watershed and percentage of total dissolved Se concentration in 2021}
+\NormalTok{se\_speciation\_site\_2021 }\OtherTok{\textless{}{-}}\NormalTok{ water\_processed }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{filter}\NormalTok{(}\FunctionTok{year}\NormalTok{(date) }\SpecialCharTok{==} \StringTok{"2022"}\NormalTok{,}
+\NormalTok{         analyte }\SpecialCharTok{!=} \StringTok{"Se(part)"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{year =} \FunctionTok{year}\NormalTok{(date),}
+         \AttributeTok{month =} \FunctionTok{month}\NormalTok{(date),}
+         \AttributeTok{season =} \FunctionTok{case\_when}\NormalTok{(month }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{3}\NormalTok{,}\DecValTok{4}\NormalTok{,}\DecValTok{5}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Spring"}\NormalTok{,}
+\NormalTok{                            month }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{8}\NormalTok{,}\DecValTok{9}\NormalTok{,}\DecValTok{10}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Fall"}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{na.omit}\NormalTok{(season) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{group\_by}\NormalTok{(site\_name, analyte, season) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{total =} \FunctionTok{sum}\NormalTok{(result, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{ungroup}\NormalTok{() }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{filter}\NormalTok{(season }\SpecialCharTok{==}\StringTok{"Spring"}\NormalTok{)}
+
+
+\NormalTok{se\_speciation\_site\_2021\_plot }\OtherTok{\textless{}{-}} \FunctionTok{ggplot}\NormalTok{(se\_speciation\_site\_2021,}
+                                       \FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ site\_name, }\AttributeTok{y =}\NormalTok{ total, }\AttributeTok{fill =}\NormalTok{ analyte)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_bar}\NormalTok{(}\AttributeTok{position =} \StringTok{"fill"}\NormalTok{, }\AttributeTok{stat =} \StringTok{"identity"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{title =} \StringTok{"Selenium Speciation by Site"}\NormalTok{, }
+       \AttributeTok{subtitle =} \StringTok{"Spring 2021"}\NormalTok{,}
+       \AttributeTok{x =} \StringTok{""}\NormalTok{, }\AttributeTok{y =} \StringTok{"Percentage"}\NormalTok{, }
+       \AttributeTok{fill =} \StringTok{"Species"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{vjust =} \DecValTok{1}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{),}
+        \AttributeTok{legend.position =} \StringTok{"right"}\NormalTok{)}
+\NormalTok{se\_speciation\_site\_2021\_plot}
+
+\CommentTok{\# Summed dissolved and suspended Se speciation in water samples in the Kootenai River watershed with sediment data and percentage of total dissolved Se concentration in 2021}
+
+\NormalTok{se\_full\_speciation\_site\_2021 }\OtherTok{\textless{}{-}}\NormalTok{ water\_processed }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{filter}\NormalTok{(}\FunctionTok{year}\NormalTok{(date) }\SpecialCharTok{==} \StringTok{"2021"}\NormalTok{,}
+\NormalTok{         site\_id }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"KR13"}\NormalTok{, }\StringTok{"KR2"}\NormalTok{, }\StringTok{"KR6"}\NormalTok{, }\StringTok{"KR9.2"}\NormalTok{, }\StringTok{"LC"}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{year =} \FunctionTok{year}\NormalTok{(date),}
+         \AttributeTok{month =} \FunctionTok{month}\NormalTok{(date),}
+         \AttributeTok{season =} \FunctionTok{case\_when}\NormalTok{(month }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{3}\NormalTok{,}\DecValTok{4}\NormalTok{,}\DecValTok{5}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Spring"}\NormalTok{,}
+\NormalTok{                            month }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{8}\NormalTok{,}\DecValTok{9}\NormalTok{,}\DecValTok{10}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Fall"}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{group\_by}\NormalTok{(site\_name, analyte, season, date, year, month) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{total =} \FunctionTok{sum}\NormalTok{(result, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{ungroup}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\paragraph{Use this code chunk if you want to bypass pulling USGS
+data}\label{use-this-code-chunk-if-you-want-to-bypass-pulling-usgs-data}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{water\_se }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(}\StringTok{"\textasciitilde{}/KukulaGoh710Project/Data/Processed/water\_dataset\_processed.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Linear Model Data}\label{linear-model-data}
+
+Can dissolved Se concentration be predicted by water quality parameters?
+
+Available water quality parameters are: 00060: Discharge, 00065: Gage
+height, 00010: Water temperature {[}degC{]}, 00400: pH, 00095: specific
+conductance {[}uS/cm{]}, 00300: dissolve oxygen {[}mg/L{]}, 00045:
+precipitation {[}in{]}, 63680: turbidity
+
+Data were averaged over the Spring and Fall months defined.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#Join data to the final df}
+\NormalTok{water\_se }\OtherTok{\textless{}{-}}\NormalTok{ water\_processed }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{filter}\NormalTok{(sample\_type }\SpecialCharTok{!=} \StringTok{"Se(part)"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{year =} \FunctionTok{year}\NormalTok{(date),}
+         \AttributeTok{month =} \FunctionTok{month}\NormalTok{(date),}
+         \AttributeTok{day =} \FunctionTok{day}\NormalTok{(date),}
+         \AttributeTok{season =} \FunctionTok{case\_when}\NormalTok{(month }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{3}\NormalTok{,}\DecValTok{4}\NormalTok{,}\DecValTok{5}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Spring"}\NormalTok{,}
+\NormalTok{                            month }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{8}\NormalTok{,}\DecValTok{9}\NormalTok{,}\DecValTok{10}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Fall"}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{select}\NormalTok{(date, year, month, day, season, site\_name, site\_id, usgs\_site\_number, analyte, result) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{group\_by}\NormalTok{(site\_name, year, month, day, date, season, usgs\_site\_number) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{total\_se =} \FunctionTok{sum}\NormalTok{(result, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{ungroup}\NormalTok{() }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{arrange}\NormalTok{(year) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{filter}\NormalTok{(season }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Fall"}\NormalTok{, }\StringTok{"Spring"}\NormalTok{))  }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{left\_join}\NormalTok{(continuous\_fcn\_df, }\AttributeTok{by =} \FunctionTok{c}\NormalTok{(}\StringTok{"usgs\_site\_number"}\NormalTok{, }\StringTok{"date"}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{unnest}\NormalTok{(}\FunctionTok{c}\NormalTok{(gage, discharge, pH, DO, pycocyanin, turbidity, chlorophyll, temperature, conductance))}
+
+\FunctionTok{write.csv}\NormalTok{(water\_se, }\AttributeTok{file =} \StringTok{"\textasciitilde{}/KukulaGoh710Project/Data/Processed/water\_dataset\_processed.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{exp\_var }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"Gage"}\NormalTok{, }\StringTok{"Gage, Discharge"}\NormalTok{, }\StringTok{"Gage, Discharge, Temperature"}\NormalTok{)}
+\NormalTok{spring\_counts }\OtherTok{\textless{}{-}} \FunctionTok{as.double}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FunctionTok{count}\NormalTok{(water\_se }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(season }\SpecialCharTok{==} \StringTok{"Spring"}\NormalTok{,}
+\NormalTok{                            gage }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{)),}
+                  \FunctionTok{count}\NormalTok{(water\_se }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(season }\SpecialCharTok{==} \StringTok{"Spring"}\NormalTok{,}
+\NormalTok{                    gage }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{,}
+\NormalTok{                    discharge }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{)),}
+                  \FunctionTok{count}\NormalTok{(water\_se }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(season }\SpecialCharTok{==} \StringTok{"Spring"}\NormalTok{,}
+\NormalTok{                    gage }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{,}
+\NormalTok{                    discharge }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{,}
+\NormalTok{                    temperature }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{))))}
+\NormalTok{fall\_counts }\OtherTok{\textless{}{-}} \FunctionTok{as.double}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FunctionTok{count}\NormalTok{(water\_se }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(season }\SpecialCharTok{==} \StringTok{"Fall"}\NormalTok{,}
+\NormalTok{                            gage }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{)),}
+                  \FunctionTok{count}\NormalTok{(water\_se }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(season }\SpecialCharTok{==} \StringTok{"Fall"}\NormalTok{,}
+\NormalTok{                    gage }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{,}
+\NormalTok{                    discharge }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{)),}
+                  \FunctionTok{count}\NormalTok{(water\_se }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(season }\SpecialCharTok{==} \StringTok{"Fall"}\NormalTok{,}
+\NormalTok{                    gage }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{,}
+\NormalTok{                    discharge }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{,}
+\NormalTok{                    temperature }\SpecialCharTok{!=} \StringTok{"NA"}\NormalTok{))))}
+\NormalTok{total\_counts }\OtherTok{\textless{}{-}}\NormalTok{ spring\_counts }\SpecialCharTok{+}\NormalTok{ fall\_counts}
+
+\NormalTok{percentage }\OtherTok{\textless{}{-}} \FunctionTok{round}\NormalTok{(((spring\_counts }\SpecialCharTok{+}\NormalTok{ fall\_counts)}\SpecialCharTok{/}\DecValTok{63}\NormalTok{)}\SpecialCharTok{*}\DecValTok{100}\NormalTok{, }\DecValTok{2}\NormalTok{)}
+
+\NormalTok{water\_data\_counts }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{exp\_var =}\NormalTok{ exp\_var,}
+                                \AttributeTok{spring =}\NormalTok{ spring\_counts,}
+                                \AttributeTok{fall =}\NormalTok{ fall\_counts,}
+                                \AttributeTok{total =}\NormalTok{ total\_counts,}
+                                \AttributeTok{percentage =}\NormalTok{ percentage)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# shapiro\_wilk\_tests \textless{}{-} rbind(shapiro.test(water\_se$total\_se) \%\textgreater{}\% tidy(),}
+\CommentTok{\#                             shapiro.test(water\_se$discharge) \%\textgreater{}\% tidy(),}
+\CommentTok{\#                             shapiro.test(water\_se$gage) \%\textgreater{}\% tidy(),}
+\CommentTok{\#                             shapiro.test(water\_se$temperature) \%\textgreater{}\% tidy()) \%\textgreater{}\% }
+\CommentTok{\#   cbind(exp\_var = c("Total Se", "Discharge", "Gage", "Temperature")) \%\textgreater{}\% }
+\CommentTok{\#   select(exp\_var, statistic, p.value)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{wq\_scatter\_matrix\_spring }\OtherTok{\textless{}{-}} \FunctionTok{ggpairs}\NormalTok{(water\_se }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(season}\SpecialCharTok{==}\StringTok{"Spring"}\NormalTok{), }
+        \AttributeTok{columns =} \FunctionTok{c}\NormalTok{(}\StringTok{"discharge"}\NormalTok{, }\StringTok{"gage"}\NormalTok{, }\StringTok{"temperature"}\NormalTok{, }\StringTok{"total\_se"}\NormalTok{),}
+        \AttributeTok{title =} \StringTok{""}\NormalTok{, }
+        \AttributeTok{axisLabels =} \StringTok{"show"}\NormalTok{,}
+        \AttributeTok{lower =} \FunctionTok{list}\NormalTok{(}\AttributeTok{continuous =} \FunctionTok{wrap}\NormalTok{(}\StringTok{"points"}\NormalTok{, }\AttributeTok{size =} \FloatTok{0.4}\NormalTok{)),}
+        \AttributeTok{upper =} \FunctionTok{list}\NormalTok{(}\AttributeTok{continuous =} \FunctionTok{wrap}\NormalTok{(}\StringTok{"cor"}\NormalTok{, }\AttributeTok{size =} \DecValTok{3}\NormalTok{)))}
+\NormalTok{wq\_scatter\_matrix\_spring}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: Removed 4 rows containing non-finite outside the scale range
+## (`stat_density()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 4 rows containing missing values
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 23 rows containing missing values
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 4 rows containing missing values
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 4 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 19 rows containing missing values
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 23 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 19 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 19 rows containing non-finite outside the scale range
+## (`stat_density()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 19 rows containing missing values
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 4 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 19 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+\end{verbatim}
+
+\pandocbounded{\includegraphics[keepaspectratio]{WaterQualityCode_files/figure-latex/spring_matrix-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Based on the scatter matrix, discharge and total Se appear to be positively skewed.}
+
+\NormalTok{water\_se }\OtherTok{\textless{}{-}}\NormalTok{ water\_se }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{log\_discharge =} \FunctionTok{log}\NormalTok{(discharge),}
+         \AttributeTok{log\_total\_se =} \FunctionTok{log}\NormalTok{(total\_se))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+
+\NormalTok{wq\_scatter\_matrix\_fall \textless{}{-} ggpairs(water\_se \%\textgreater{}\% filter(season=="Fall"), }
+\NormalTok{        columns = c("discharge", "gage", "temperature", "total\_se"),}
+\NormalTok{        title = "", }
+\NormalTok{        axisLabels = "show",}
+\NormalTok{        lower = list(continuous = wrap("points", size = 0.4)),}
+\NormalTok{        upper = list(continuous = wrap("cor", size = 3)))}
+\NormalTok{wq\_scatter\_matrix\_fall}
+
+\NormalTok{\# However, none of the variables in the Fall dataset appear skewed.}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Linear Models}\label{linear-models}
+
+To model total selenium concentrations as a function of water quality
+parameters, a fixed effect linear model was applied. This model controls
+for all variables, whether they are observed or not, as long as they are
+consistent within a larger category
+(\url{https://theeffectbook.net/ch-FixedEffects.html}). Such a model was
+necessary for this application as variables were merged across years and
+sites as previously described. These fixed effects were each evaluated
+before a final model was designated.
+
+As previously described, data availability is very limited. To fully
+characterize the data, multiple models were performed in a ``tiered''
+approach. Explanatory variables were added into the model based on
+availability (\textbf{Table water\_data\_counts}). First, a simple
+linear model with gage as the explanatory variable was evaluated. This
+explanatory variable had the most complete dataset, being available for
+63/63 (100\%) observations. Discharge was then added to the model, being
+available for 55/63 (87.30\%) observations. Finally, temperature was
+added to the model, available for 19/63 (30.16)\% of observations. As
+described, other explanatory variables were queried from USGS gage
+stations, however, they were not available for sufficient observations
+to be included in the analysis. This limitation is discussed in more
+detail below.
+
+\subsubsection{Gage}\label{gage}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(fixest)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: package 'fixest' was built under R version 4.5.2
+\end{verbatim}
+
+\begin{verbatim}
+## 
+## Attaching package: 'fixest'
+\end{verbatim}
+
+\begin{verbatim}
+## The following object is masked from 'package:performance':
+## 
+##     r2
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(modelsummary)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: package 'modelsummary' was built under R version 4.5.2
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Simple Linear Model: gage only}
+\NormalTok{water\_feols\_1 }\OtherTok{\textless{}{-}} \FunctionTok{feols}\NormalTok{(log\_total\_se }\SpecialCharTok{\textasciitilde{}}\NormalTok{ gage }\SpecialCharTok{+}\NormalTok{ season }\SpecialCharTok{|}\NormalTok{ year }\SpecialCharTok{+}\NormalTok{ usgs\_site\_number, }\AttributeTok{data =}\NormalTok{ water\_se)}
+\FunctionTok{summary}\NormalTok{(water\_feols\_1)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## OLS estimation, Dep. Var.: log_total_se
+## Observations: 63
+## Fixed-effects: year: 6,  usgs_site_number: 7
+## Standard-errors: IID 
+##              Estimate Std. Error  t value Pr(>|t|) 
+## gage         0.043534   0.030145 1.444125  0.15507 
+## seasonSpring 0.022757   0.097576 0.233226  0.81656 
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## RMSE: 0.283182     Adj. R2: 0.972286
+##                  Within R2: 0.041142
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{modelsummary}\NormalTok{(water\_feols\_1, }\AttributeTok{output =} \StringTok{"gt"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{tab\_header}\NormalTok{(}\AttributeTok{title =} \StringTok{"Fixed{-}Effects Regression Results"}\NormalTok{,}
+             \AttributeTok{subtitle =} \StringTok{"Explanatory Variable: gage"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{table}[t]
+\caption*{
+{\fontsize{20}{25}\selectfont  Fixed-Effects Regression Results\fontsize{12}{15}\selectfont } \\ 
+{\fontsize{14}{17}\selectfont  Explanatory Variable: gage\fontsize{12}{15}\selectfont }
+} 
+\fontsize{12.0pt}{14.0pt}\selectfont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lc}
+\toprule
+  & (1) \\ 
+\midrule\addlinespace[2.5pt]
+gage & 0.044 \\ 
+ & (0.030) \\ 
+seasonSpring & 0.023 \\ 
+{} & {(0.098)} \\ 
+Num.Obs. & 63 \\ 
+R2 & 0.978 \\ 
+R2 Adj. & 0.972 \\ 
+R2 Within & 0.041 \\ 
+R2 Within Adj. & 0.002 \\ 
+AIC & 47.8 \\ 
+BIC & 77.8 \\ 
+RMSE & 0.28 \\ 
+FE: year & X \\ 
+FE: usgs\_site\_number & X \\ 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Conduct VIF test}
+\FunctionTok{vif}\NormalTok{(water\_feols\_1)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning in vif.default(water_feols_1): No intercept: vifs may not be sensible.
+\end{verbatim}
+
+\begin{verbatim}
+##            GVIF Df GVIF^(1/(2*Df))
+## gage   1.005138  0             Inf
+## season 1.005138  0             Inf
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Gather residuals}
+\NormalTok{water\_se}\SpecialCharTok{$}\NormalTok{water\_feols\_1.res }\OtherTok{=} \FunctionTok{resid}\NormalTok{(water\_feols\_1, }\AttributeTok{na.action =}\NormalTok{ na.exclude)}
+
+\CommentTok{\# Generate fitted values}
+\NormalTok{water\_se}\SpecialCharTok{$}\NormalTok{water\_feols\_1.fit }\OtherTok{=} \FunctionTok{fitted}\NormalTok{(water\_feols\_1, }\AttributeTok{na.action =}\NormalTok{ na.exclude)}
+
+\CommentTok{\# Scatterplot of residuals versus fitted values}
+\NormalTok{res\_vs\_fit\_1 }\OtherTok{\textless{}{-}} \FunctionTok{ggplot}\NormalTok{(water\_se, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ water\_feols\_1.fit, }\AttributeTok{y =}\NormalTok{ water\_feols\_1.res)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_hline}\NormalTok{(}\AttributeTok{yintercept =} \DecValTok{0}\NormalTok{, }\AttributeTok{col =} \StringTok{"red"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{1}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{ggtitle}\NormalTok{(}\StringTok{"Model 1 Residual vs Fitted Plot"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{xlab}\NormalTok{(}\StringTok{"Fitted Risk Score"}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{ylab}\NormalTok{(}\StringTok{"Residuals"}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{theme\_classic}\NormalTok{()}
+\NormalTok{res\_vs\_fit\_1}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{WaterQualityCode_files/figure-latex/Gage Assumptions-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# \# Scatterplot of measurements with an absolute residual greater than 5}
+\CommentTok{\# res\_outliers \textless{}{-} ggplot(water\_se, aes(x = water\_feols\_1.fit, y = water\_feols\_1.res)) +}
+\CommentTok{\#   geom\_point() +}
+\CommentTok{\#   geom\_hline(yintercept = 0, col = "red", lwd = 1) +}
+\CommentTok{\#   geom\_text\_repel(data = water\_se \%\textgreater{}\% filter(abs(water\_feols\_1.res) \textgreater{} 5),}
+\CommentTok{\#                   aes(x = water\_feols\_1.fit, y = water\_feols\_1.res,}
+\CommentTok{\#                       label = site\_name), col=\textquotesingle{}blue\textquotesingle{},}
+\CommentTok{\#                   nudge\_x = {-}1.5) +}
+\CommentTok{\#   labs(x = "Fitted Risk Score",}
+\CommentTok{\#        y = "Residuals",}
+\CommentTok{\#        title = "Model 1 Residual vs Fitted Plot",}
+\CommentTok{\#        subtitle = "Counties with residuals greater than five") +}
+\CommentTok{\#   theme\_classic() +}
+\CommentTok{\#   theme(plot.title = element\_text(hjust = 0.5),}
+\CommentTok{\#         plot.subtitle = element\_text(hjust = 0.5))}
+\CommentTok{\# res\_outliers}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Gage + Discharge}\label{gage-discharge}
+
+The gage and discharge model was evaluated
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Multiple Linear Model: gage and discharge with year as FE}
+\NormalTok{water\_feols\_2a }\OtherTok{\textless{}{-}} \FunctionTok{feols}\NormalTok{(log\_total\_se }\SpecialCharTok{\textasciitilde{}}\NormalTok{ gage }\SpecialCharTok{+}\NormalTok{ log\_discharge }\SpecialCharTok{+}\NormalTok{ season }\SpecialCharTok{|}\NormalTok{ year, }\AttributeTok{data =}\NormalTok{ water\_se)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## NOTE: 8 observations removed because of NA values (RHS: 8).
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(water\_feols\_2a)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## OLS estimation, Dep. Var.: log_total_se
+## Observations: 55
+## Fixed-effects: year: 6
+## Standard-errors: IID 
+##                Estimate Std. Error   t value   Pr(>|t|)    
+## gage           0.001294   0.007394  0.174989 8.6186e-01    
+## log_discharge  1.007157   0.075605 13.321321  < 2.2e-16 ***
+## seasonSpring  -1.085675   0.226094 -4.801883 1.7036e-05 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## RMSE: 0.607116     Adj. R2: 0.878811
+##                  Within R2: 0.892809
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Multiple Linear Model: gage and discharge with usgs\_site\_number as FE}
+\NormalTok{water\_feols\_2b }\OtherTok{\textless{}{-}} \FunctionTok{feols}\NormalTok{(log\_total\_se }\SpecialCharTok{\textasciitilde{}}\NormalTok{ gage }\SpecialCharTok{+}\NormalTok{ log\_discharge }\SpecialCharTok{+}\NormalTok{ season }\SpecialCharTok{|}\NormalTok{ usgs\_site\_number, }\AttributeTok{data =}\NormalTok{ water\_se)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## NOTE: 8 observations removed because of NA values (RHS: 8).
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(water\_feols\_2b)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## OLS estimation, Dep. Var.: log_total_se
+## Observations: 55
+## Fixed-effects: usgs_site_number: 6
+## Standard-errors: IID 
+##                Estimate Std. Error   t value Pr(>|t|)    
+## gage          -0.019473   0.027718 -0.702532 0.485888    
+## log_discharge  0.187199   0.087656  2.135616 0.038067 *  
+## seasonSpring  -0.266287   0.129765 -2.052067 0.045880 *  
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## RMSE: 0.301691     Adj. R2: 0.970074
+##                  Within R2: 0.104566
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Multiple Linear Model: gage and discharge with year and usgs\_site\_number as FE}
+\NormalTok{water\_feols\_2c }\OtherTok{\textless{}{-}} \FunctionTok{feols}\NormalTok{(log\_total\_se }\SpecialCharTok{\textasciitilde{}}\NormalTok{ gage }\SpecialCharTok{+}\NormalTok{ log\_discharge }\SpecialCharTok{+}\NormalTok{ season }\SpecialCharTok{|}\NormalTok{ year }\SpecialCharTok{+}\NormalTok{ usgs\_site\_number, }\AttributeTok{data =}\NormalTok{ water\_se)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## NOTE: 8 observations removed because of NA values (RHS: 8).
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(water\_feols\_2c)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## OLS estimation, Dep. Var.: log_total_se
+## Observations: 55
+## Fixed-effects: year: 6,  usgs_site_number: 6
+## Standard-errors: IID 
+##                Estimate Std. Error   t value Pr(>|t|)    
+## gage           0.019501   0.035530  0.548874 0.586069    
+## log_discharge  0.212018   0.083418  2.541645 0.014910 *  
+## seasonSpring  -0.242577   0.133491 -1.817186 0.076503 .  
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## RMSE: 0.269075     Adj. R2: 0.973292
+##                  Within R2: 0.193033
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{modelsummary}\NormalTok{(water\_feols\_2a, }\AttributeTok{output =} \StringTok{"gt"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{tab\_header}\NormalTok{(}\AttributeTok{title =} \StringTok{"Fixed{-}Effects Regression Results"}\NormalTok{,}
+             \AttributeTok{subtitle =} \StringTok{"Explanatory Variables: gage and discharge"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{table}[t]
+\caption*{
+{\fontsize{20}{25}\selectfont  Fixed-Effects Regression Results\fontsize{12}{15}\selectfont } \\ 
+{\fontsize{14}{17}\selectfont  Explanatory Variables: gage and discharge\fontsize{12}{15}\selectfont }
+} 
+\fontsize{12.0pt}{14.0pt}\selectfont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lc}
+\toprule
+  & (1) \\ 
+\midrule\addlinespace[2.5pt]
+gage & 0.001 \\ 
+ & (0.007) \\ 
+log\_discharge & 1.007 \\ 
+ & (0.076) \\ 
+seasonSpring & -1.086 \\ 
+{} & {(0.226)} \\ 
+Num.Obs. & 55 \\ 
+R2 & 0.897 \\ 
+R2 Adj. & 0.879 \\ 
+R2 Within & 0.893 \\ 
+R2 Within Adj. & 0.886 \\ 
+AIC & 119.2 \\ 
+BIC & 137.3 \\ 
+RMSE & 0.61 \\ 
+FE: year & X \\ 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Get intercepts for equation}
+\FunctionTok{coef}\NormalTok{(water\_feols\_2a)[}\DecValTok{2}\NormalTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## log_discharge 
+##      1.007157
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{fixef}\NormalTok{(water\_feols\_2a)}\SpecialCharTok{$}\NormalTok{year}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##      2018      2019      2020      2021      2022      2023 
+## -8.156384 -9.123100 -8.013992 -8.014574 -8.626652 -8.282376
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Create a table of model option performance}
+\NormalTok{model\_2 }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"year"}\NormalTok{, }\StringTok{"usgs\_site\_number"}\NormalTok{, }\StringTok{"year + usgs\_site\_number"}\NormalTok{)}
+\NormalTok{adj\_r2\_2 }\OtherTok{\textless{}{-}}\FunctionTok{as.double}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FunctionTok{fitstat}\NormalTok{(water\_feols\_2a, }\StringTok{"ar2"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2b, }\StringTok{"ar2"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2c, }\StringTok{"ar2"}\NormalTok{)))}
+\NormalTok{wi\_r2\_2 }\OtherTok{\textless{}{-}} \FunctionTok{as.double}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FunctionTok{fitstat}\NormalTok{(water\_feols\_2a, }\StringTok{"wr2"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2b, }\StringTok{"wr2"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2c, }\StringTok{"wr2"}\NormalTok{)))}
+\NormalTok{rmse\_2 }\OtherTok{\textless{}{-}} \FunctionTok{as.double}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FunctionTok{fitstat}\NormalTok{(water\_feols\_2a, }\StringTok{"rmse"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2b, }\StringTok{"rmse"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2c, }\StringTok{"rmse"}\NormalTok{)))}
+
+\NormalTok{water\_feols\_2\_fe\_summary }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{model =}\NormalTok{ model\_2,}
+                                       \AttributeTok{adj\_r2 =}\NormalTok{ adj\_r2\_2,}
+                                       \AttributeTok{within\_r2 =}\NormalTok{ wi\_r2\_2,}
+                                       \AttributeTok{rmse =}\NormalTok{ rmse\_2)}
+
+
+\CommentTok{\# Create a table of final model with different log transformations}
+\NormalTok{model\_2 }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"year"}\NormalTok{, }\StringTok{"usgs\_site\_number"}\NormalTok{, }\StringTok{"year + usgs\_site\_number"}\NormalTok{)}
+\NormalTok{adj\_r2\_2 }\OtherTok{\textless{}{-}}\FunctionTok{as.double}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FunctionTok{fitstat}\NormalTok{(water\_feols\_2a, }\StringTok{"ar2"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2b, }\StringTok{"ar2"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2c, }\StringTok{"ar2"}\NormalTok{)))}
+\NormalTok{wi\_r2\_2 }\OtherTok{\textless{}{-}} \FunctionTok{as.double}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FunctionTok{fitstat}\NormalTok{(water\_feols\_2a, }\StringTok{"wr2"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2b, }\StringTok{"wr2"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2c, }\StringTok{"wr2"}\NormalTok{)))}
+\NormalTok{rmse\_2 }\OtherTok{\textless{}{-}} \FunctionTok{as.double}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FunctionTok{fitstat}\NormalTok{(water\_feols\_2a, }\StringTok{"rmse"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2b, }\StringTok{"rmse"}\NormalTok{), }\FunctionTok{fitstat}\NormalTok{(water\_feols\_2c, }\StringTok{"rmse"}\NormalTok{)))}
+
+\NormalTok{water\_feols\_2\_fe\_summary }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{model =}\NormalTok{ model\_2,}
+                                       \AttributeTok{adj\_r2 =}\NormalTok{ adj\_r2\_2,}
+                                       \AttributeTok{within\_r2 =}\NormalTok{ wi\_r2\_2,}
+                                       \AttributeTok{rmse =}\NormalTok{ rmse\_2)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# log\_total\_se + log\_discharge}
+\NormalTok{water\_feols\_2c\_log.log }\OtherTok{\textless{}{-}} \FunctionTok{feols}\NormalTok{(log\_total\_se }\SpecialCharTok{\textasciitilde{}}\NormalTok{ gage }\SpecialCharTok{+}\NormalTok{ log\_discharge }\SpecialCharTok{+}\NormalTok{ season }\SpecialCharTok{|}\NormalTok{ year }\SpecialCharTok{+}\NormalTok{ usgs\_site\_number, }\AttributeTok{data =}\NormalTok{ water\_se)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## NOTE: 8 observations removed because of NA values (RHS: 8).
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(water\_feols\_2c\_log.log)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## OLS estimation, Dep. Var.: log_total_se
+## Observations: 55
+## Fixed-effects: year: 6,  usgs_site_number: 6
+## Standard-errors: IID 
+##                Estimate Std. Error   t value Pr(>|t|)    
+## gage           0.019501   0.035530  0.548874 0.586069    
+## log_discharge  0.212018   0.083418  2.541645 0.014910 *  
+## seasonSpring  -0.242577   0.133491 -1.817186 0.076503 .  
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## RMSE: 0.269075     Adj. R2: 0.973292
+##                  Within R2: 0.193033
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# log\_total\_se + discharge}
+\NormalTok{water\_feols\_2c\_log.dis }\OtherTok{\textless{}{-}} \FunctionTok{feols}\NormalTok{(log\_total\_se }\SpecialCharTok{\textasciitilde{}}\NormalTok{ gage }\SpecialCharTok{+}\NormalTok{ discharge }\SpecialCharTok{+}\NormalTok{ season }\SpecialCharTok{|}\NormalTok{ year }\SpecialCharTok{+}\NormalTok{ usgs\_site\_number, }\AttributeTok{data =}\NormalTok{ water\_se)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## NOTE: 8 observations removed because of NA values (RHS: 8).
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(water\_feols\_2c\_log.dis)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## OLS estimation, Dep. Var.: log_total_se
+## Observations: 55
+## Fixed-effects: year: 6,  usgs_site_number: 6
+## Standard-errors: IID 
+##               Estimate Std. Error   t value Pr(>|t|)    
+## gage          0.089617   0.041762  2.145899  0.03785 *  
+## discharge    -0.000023   0.000018 -1.293285  0.20315    
+## seasonSpring -0.013243   0.107670 -0.122994  0.90271    
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## RMSE: 0.283768     Adj. R2: 0.970296
+##                  Within R2: 0.1025
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# total\_se + log\_discharge}
+\NormalTok{water\_feols\_2c\_se.log }\OtherTok{\textless{}{-}} \FunctionTok{feols}\NormalTok{(total\_se }\SpecialCharTok{\textasciitilde{}}\NormalTok{ gage }\SpecialCharTok{+}\NormalTok{ log\_discharge }\SpecialCharTok{+}\NormalTok{ season }\SpecialCharTok{|}\NormalTok{ year }\SpecialCharTok{+}\NormalTok{ usgs\_site\_number, }\AttributeTok{data =}\NormalTok{ water\_se)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## NOTE: 8 observations removed because of NA values (RHS: 8).
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(water\_feols\_2c\_se.log)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## OLS estimation, Dep. Var.: total_se
+## Observations: 55
+## Fixed-effects: year: 6,  usgs_site_number: 6
+## Standard-errors: IID 
+##                Estimate Std. Error   t value Pr(>|t|)    
+## gage           0.005511   0.047865  0.115135 0.908900    
+## log_discharge  0.091856   0.112379  0.817372 0.418440    
+## seasonSpring  -0.327219   0.179836 -1.819539 0.076137 .  
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## RMSE: 0.362494     Adj. R2: 0.822523
+##                  Within R2: 0.086008
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# total\_se + discharge}
+\NormalTok{water\_feols\_2c\_se.dis }\OtherTok{\textless{}{-}} \FunctionTok{feols}\NormalTok{(total\_se }\SpecialCharTok{\textasciitilde{}}\NormalTok{ gage }\SpecialCharTok{+}\NormalTok{ discharge }\SpecialCharTok{+}\NormalTok{ season }\SpecialCharTok{|}\NormalTok{ year }\SpecialCharTok{+}\NormalTok{ usgs\_site\_number, }\AttributeTok{data =}\NormalTok{ water\_se)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## NOTE: 8 observations removed because of NA values (RHS: 8).
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(water\_feols\_2c\_se.dis)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## OLS estimation, Dep. Var.: total_se
+## Observations: 55
+## Fixed-effects: year: 6,  usgs_site_number: 6
+## Standard-errors: IID 
+##               Estimate Std. Error  t value Pr(>|t|)    
+## gage          0.081506   0.051395  1.58588 0.120449    
+## discharge    -0.000043   0.000022 -1.97381 0.055167 .  
+## seasonSpring -0.213466   0.132505 -1.61100 0.114853    
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## RMSE: 0.34922     Adj. R2: 0.835283
+##                 Within R2: 0.151721
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Create a table of model option performance}
+\NormalTok{model\_2\_transformation }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"log\_total\_se + log\_discharge"}\NormalTok{, }\StringTok{"log\_total\_se + discharge"}\NormalTok{, }\StringTok{"total\_se + log\_discharge"}\NormalTok{, }\StringTok{"total\_se + discharge"}\NormalTok{)}
+\NormalTok{adj\_r2\_transformation }\OtherTok{\textless{}{-}}\FunctionTok{as.double}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_log.log, }\StringTok{"ar2"}\NormalTok{), }
+                                    \FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_log.dis, }\StringTok{"ar2"}\NormalTok{),}
+                                    \FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_se.log, }\StringTok{"ar2"}\NormalTok{),}
+                                    \FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_se.dis, }\StringTok{"ar2"}\NormalTok{)))}
+\NormalTok{wi\_r2\_transformation }\OtherTok{\textless{}{-}} \FunctionTok{as.double}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_log.log, }\StringTok{"wr2"}\NormalTok{), }
+                                    \FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_log.dis, }\StringTok{"wr2"}\NormalTok{),}
+                                    \FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_se.log, }\StringTok{"wr2"}\NormalTok{), }
+                                    \FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_se.dis, }\StringTok{"wr2"}\NormalTok{)))}
+\NormalTok{rmse\_transformation }\OtherTok{\textless{}{-}} \FunctionTok{as.double}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_log.log, }\StringTok{"rmse"}\NormalTok{), }
+                                   \FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_log.dis, }\StringTok{"rmse"}\NormalTok{),}
+                                    \FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_se.log, }\StringTok{"rmse"}\NormalTok{), }
+                                   \FunctionTok{fitstat}\NormalTok{(water\_feols\_2c\_se.dis, }\StringTok{"rmse"}\NormalTok{)))}
+
+\NormalTok{water\_feols\_2\_trans\_summary }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{model =}\NormalTok{ model\_2\_transformation,}
+                                       \AttributeTok{adj\_r2 =}\NormalTok{ adj\_r2\_transformation,}
+                                       \AttributeTok{within\_r2 =}\NormalTok{ wi\_r2\_transformation,}
+                                       \AttributeTok{rmse =}\NormalTok{ rmse\_transformation)}
+
+\NormalTok{water\_feols\_2\_trans\_summary}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##                          model    adj_r2  within_r2      rmse
+## 1 log_total_se + log_discharge 0.9732920 0.19303261 0.2690752
+## 2     log_total_se + discharge 0.9702956 0.10250014 0.2837676
+## 3     total_se + log_discharge 0.8225233 0.08600831 0.3624938
+## 4         total_se + discharge 0.8352832 0.15172069 0.3492198
+\end{verbatim}
+
+This model was first run with just year as the fixed effect, next with
+just usgs\_site\_number as the fixed effect, and finally with both year
+and usgs\_site\_number as fixed effects. The log-transformed dischange
+and total\_se variables were used as the scatter matrix and established
+literature suggests that this is the most appropriate data treatment (a
+more robust analysis of these variables was reserved for the final
+model). Initial review of model performance suggested that year and
+usgs\_site\_number together as the fixed effect was preferable based on
+the adjusted R\textsuperscript{2}, within R\textsuperscript{2}, and
+RMSE, thus that model was chosen to more forward with (further
+evaluation of assumptions is below) \textbf{(Table
+water\_feols\_2\_fe\_summary)}. However, this model has the worst
+performance in terms of explanatory variable significance of any of the
+three.
+
+In regards to the other proposed models, the usgs\_site\_number fixed
+effect model and the year fixed effect model both had a favorable
+adjusted R\textsuperscript{2} and explanatory variable significance. The
+usgs\_site\_number model had favorable within R\textsuperscript{2} and
+RMSE, but was set aside due to scope and a desire to explain as much
+fixed effect as possible. The year model had a favorable adjusted
+R\textsuperscript{2}, however, the RMSE was the highest of the models
+and the within R\textsuperscript{2} was suspiciosuly high, thus this
+model was not evaluated further.
+
+Thus, the proposed final model was based off two explanatory variables
+(gage and discharge), one dummy variable (season), and two fixed effects
+(year and usgs\_site\_number). As suggested above, log transformations
+of total\_se and discharge were evaluated to determine which may provide
+the strongest model \textbf{(Table water\_feols\_2\_trans\_summary)}.
+Transforming both variables offered the strongest model based on
+adjusted R\textsuperscript{2}, within R\textsuperscript{2}, RMSE, and
+explanatory variable significance, however, performance was only
+marginally greater than all other variations. In fact, the adjusted
+R\textsuperscript{2} values for all four tested combinations ranged from
+\textbf{\emph{0.823 to 0.973}}. Within R\textsuperscript{2} and RMSE
+were also similar as seen in \textbf{Table
+water\_feols\_2\_trans\_summary}. Transforming both variables provided
+the strongest explanatory variable significance, although the
+significance is only marginal. Nonetheless, although it is clear that
+logarithmically transforming total\_se and discharge only marginally
+increased final model performance, the transformation was kept in the
+final model.
+
+The resulting final two-way fixed effect equations are as follows:
+
+\emph{Symbolic Format} Y\_\{it\} = \$\beta\emph{1 X}\{1it\} +
+\$\beta\emph{2 X}\{2it\} + \$\gamma D1\_\{i\} + \$\alpha\_1 +
+\$\lambda\emph{t + u}\{it\}
+
+\emph{Variable Format}
+
+\emph{Spring} log(total\_se) =
+\texttt{coef(water\_feols\_2c){[}1{]}}gage +
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Shapiro Wilk test}
+\FunctionTok{shapiro.test}\NormalTok{(}\FunctionTok{resid}\NormalTok{(water\_feols\_2))}
+
+\CommentTok{\# Conduct VIF test}
+\FunctionTok{vif}\NormalTok{(water\_feols\_1)}
+
+\CommentTok{\# Gather residuals}
+\NormalTok{water\_se}\SpecialCharTok{$}\NormalTok{water\_feols\_1.res }\OtherTok{=} \FunctionTok{resid}\NormalTok{(water\_feols\_1, }\AttributeTok{na.action =}\NormalTok{ na.exclude)}
+
+\CommentTok{\# Generate fitted values}
+\NormalTok{water\_se}\SpecialCharTok{$}\NormalTok{water\_feols\_1.fit }\OtherTok{=} \FunctionTok{fitted}\NormalTok{(water\_feols\_1, }\AttributeTok{na.action =}\NormalTok{ na.exclude)}
+
+\CommentTok{\# Scatterplot of residuals versus fitted values}
+\NormalTok{res\_vs\_fit\_1 }\OtherTok{\textless{}{-}} \FunctionTok{ggplot}\NormalTok{(water\_se, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ water\_feols\_1.fit, }\AttributeTok{y =}\NormalTok{ water\_feols\_1.res)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_hline}\NormalTok{(}\AttributeTok{yintercept =} \DecValTok{0}\NormalTok{, }\AttributeTok{col =} \StringTok{"red"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{1}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{ggtitle}\NormalTok{(}\StringTok{"Model 1 Residual vs Fitted Plot"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{xlab}\NormalTok{(}\StringTok{"Fitted Risk Score"}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{ylab}\NormalTok{(}\StringTok{"Residuals"}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{theme\_classic}\NormalTok{()}
+\NormalTok{res\_vs\_fit\_1}
+\end{Highlighting}
+\end{Shaded}
+
+A Shapiro Wilk test of the model residuals reveals that they are not
+likely normally distributed (W =
+\texttt{round(shapiro.test(resid(water\_feols\_2))\$statistic,\ 3)},
+p-value =
+\texttt{signif(shapiro.test(resid(water\_feols\_2))\$p.value,\ 3)}).
+
+\subsubsection{Gage + Discharge +
+Temperature}\label{gage-discharge-temperature}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Conduct VIF test}
+\FunctionTok{vif}\NormalTok{(water\_feols\_2)}
+
+\CommentTok{\# Gather residuals}
+\NormalTok{water\_se}\SpecialCharTok{$}\NormalTok{water\_feols\_2.res }\OtherTok{=} \FunctionTok{resid}\NormalTok{(water\_feols\_2, }\AttributeTok{na.action =}\NormalTok{ na.exclude)}
+
+\CommentTok{\# Generate fitted values}
+\NormalTok{water\_se}\SpecialCharTok{$}\NormalTok{water\_feols\_2.fit }\OtherTok{=} \FunctionTok{fitted}\NormalTok{(water\_feols\_2, }\AttributeTok{na.action =}\NormalTok{ na.exclude)}
+
+\CommentTok{\# Scatterplot of residuals versus fitted values}
+\NormalTok{res\_vs\_fit\_2 }\OtherTok{\textless{}{-}} \FunctionTok{ggplot}\NormalTok{(water\_se, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ water\_feols\_2.fit, }\AttributeTok{y =}\NormalTok{ water\_feols\_2.res)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_hline}\NormalTok{(}\AttributeTok{yintercept =} \DecValTok{0}\NormalTok{, }\AttributeTok{col =} \StringTok{"red"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{1}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{ggtitle}\NormalTok{(}\StringTok{"Model 2 Residual vs Fitted Plot"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{xlab}\NormalTok{(}\StringTok{"Fitted Risk Score"}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{ylab}\NormalTok{(}\StringTok{"Residuals"}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{theme\_classic}\NormalTok{()}
+\NormalTok{res\_vs\_fit\_2}
+
+\CommentTok{\# \# Scatterplot of measurements with an absolute residual greater than 5}
+\CommentTok{\# res\_outliers \textless{}{-} ggplot(water\_se, aes(x = water\_feols\_1.fit, y = water\_feols\_1.res)) +}
+\CommentTok{\#   geom\_point() +}
+\CommentTok{\#   geom\_hline(yintercept = 0, col = "red", lwd = 1) +}
+\CommentTok{\#   geom\_text\_repel(data = water\_se \%\textgreater{}\% filter(abs(water\_feols\_1.res) \textgreater{} 5),}
+\CommentTok{\#                   aes(x = water\_feols\_1.fit, y = water\_feols\_1.res,}
+\CommentTok{\#                       label = site\_name), col=\textquotesingle{}blue\textquotesingle{},}
+\CommentTok{\#                   nudge\_x = {-}1.5) +}
+\CommentTok{\#   labs(x = "Fitted Risk Score",}
+\CommentTok{\#        y = "Residuals",}
+\CommentTok{\#        title = "Model 1 Residual vs Fitted Plot",}
+\CommentTok{\#        subtitle = "Counties with residuals greater than five") +}
+\CommentTok{\#   theme\_classic() +}
+\CommentTok{\#   theme(plot.title = element\_text(hjust = 0.5),}
+\CommentTok{\#         plot.subtitle = element\_text(hjust = 0.5))}
+\CommentTok{\# res\_outliers}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Multiple Linear Model: gage, discharge, and temperature}
+\NormalTok{water\_feols\_3 }\OtherTok{\textless{}{-}} \FunctionTok{feols}\NormalTok{(total\_se }\SpecialCharTok{\textasciitilde{}}\NormalTok{ gage }\SpecialCharTok{+}\NormalTok{ log\_discharge }\SpecialCharTok{+}\NormalTok{ temperature }\SpecialCharTok{+}\NormalTok{ season }\SpecialCharTok{|}\NormalTok{ year, }\AttributeTok{data =}\NormalTok{ water\_se, }\AttributeTok{cluster =} \SpecialCharTok{\textasciitilde{}}\NormalTok{usgs\_site\_number)}
+\FunctionTok{summary}\NormalTok{(water\_feols\_3) }
+
+\FunctionTok{glance}\NormalTok{(water\_feols\_3) }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{select}\NormalTok{(r.squared, adj.r.squared, within.r.squared, sigma, AIC, BIC, nobs) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{pivot\_longer}\NormalTok{(}\FunctionTok{everything}\NormalTok{(), }\AttributeTok{names\_to =} \StringTok{"Statistic"}\NormalTok{, }\AttributeTok{values\_to =} \StringTok{"Value"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{gt}\NormalTok{() }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{tab\_header}\NormalTok{(}\AttributeTok{title =} \StringTok{"Fixed{-}Effects Regression Results"}\NormalTok{,}
+             \AttributeTok{subtitle =} \StringTok{"Explanatory Variables: gage, discharge, and temperature"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%} 
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Summary statistics for model}
+\NormalTok{lm\_summary\_table }\OtherTok{\textless{}{-}}\NormalTok{ water\_feols\_1 }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{select}\NormalTok{(r.squared}\SpecialCharTok{:}\NormalTok{p.value) }\SpecialCharTok{\%\textgreater{}\%} 
+\FunctionTok{gt}\NormalTok{() }\SpecialCharTok{\%\textgreater{}\%} 
+  
+  \FunctionTok{tab\_options}\NormalTok{(}\AttributeTok{table.width =} \FunctionTok{pct}\NormalTok{(}\DecValTok{80}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+  
+  \FunctionTok{cols\_width}\NormalTok{(}
+    \FunctionTok{c}\NormalTok{(r.squared)}\SpecialCharTok{\textasciitilde{}} \FunctionTok{px}\NormalTok{(}\DecValTok{50}\NormalTok{), }\CommentTok{\#sets length column to 100 pixels}
+    \FunctionTok{everything}\NormalTok{() }\SpecialCharTok{\textasciitilde{}} \FunctionTok{px}\NormalTok{(}\DecValTok{50}\NormalTok{))}\SpecialCharTok{|\textgreater{}} \CommentTok{\#sets all other columns to 80 pxls}
+  
+  \FunctionTok{tab\_header}\NormalTok{(}
+    \AttributeTok{title =} \FunctionTok{md}\NormalTok{(}\StringTok{"Summary Statistics of Linear Model"}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+ 
+  \FunctionTok{fmt\_number}\NormalTok{(}\AttributeTok{columns =} \FunctionTok{c}\NormalTok{(r.squared), }\AttributeTok{decimals=}\DecValTok{2}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{fmt\_number}\NormalTok{(}\AttributeTok{columns =} \FunctionTok{c}\NormalTok{(adj.r.squared), }\AttributeTok{decimals =} \DecValTok{2}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{fmt\_number}\NormalTok{(}\AttributeTok{columns =} \FunctionTok{c}\NormalTok{(sigma), }\AttributeTok{decimals =} \DecValTok{2}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{fmt\_number}\NormalTok{(}\AttributeTok{columns =} \FunctionTok{c}\NormalTok{(statistic), }\AttributeTok{decimals =} \DecValTok{3}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{fmt\_scientific}\NormalTok{(}\AttributeTok{columns =} \FunctionTok{c}\NormalTok{(p.value), }\AttributeTok{decimals =} \DecValTok{2}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%} 
+
+\FunctionTok{cols\_label}\NormalTok{(}
+    \AttributeTok{r.squared =} \StringTok{"R Sq."}\NormalTok{,}
+    \AttributeTok{adj.r.squared =} \StringTok{"Adjusted R Sq."}\NormalTok{,}
+    \AttributeTok{sigma =} \StringTok{"Sigma"}\NormalTok{,}
+    \AttributeTok{statistic =} \StringTok{"Statistic"}\NormalTok{,}
+    \AttributeTok{p.value =} \StringTok{"p{-}value"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  
+\FunctionTok{cols\_align}\NormalTok{(}
+    \AttributeTok{align =} \StringTok{"center"}\NormalTok{)}
+
+\NormalTok{lm\_summary\_table}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Stuff for office hours}\label{stuff-for-office-hours}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{water\_processed\_stats\_table}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{table}[t]
+\caption*{
+{\fontsize{20}{25}\selectfont  Overview of Data in the USGS Water Quality Dataset\fontsize{12}{15}\selectfont }
+} 
+\fontsize{12.0pt}{14.0pt}\selectfont
+\begin{tabular*}{0.8\linewidth}{@{\extracolsep{\fill}}>{\centering\arraybackslash}p{\dimexpr 37.50pt -2\tabcolsep-1.5\arrayrulewidth}>{\centering\arraybackslash}p{\dimexpr 37.50pt -2\tabcolsep-1.5\arrayrulewidth}}
+\toprule
+Metric & Value \\ 
+\midrule\addlinespace[2.5pt]
+Total observations & 12 \\ 
+Number of study sites & 9 \\ 
+Number of associated USGS gage stations & 7 \\ 
+Number of Se species analyzed & 7 \\ 
+Number of years with observations & 6 \\ 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{total\_se\_all\_years}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 17 x 8
+##    site_name                    season `2018` `2019` `2020` `2021` `2022` `2023`
+##    <chr>                        <chr>   <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>
+##  1 Fisher River near Libby MT   Fall    0.037 NA     NA      0.024  0.04  NA    
+##  2 Kootenai River at Porthill,~ Fall    1.67  NA      1.35   2.28   1.71   1.95 
+##  3 Kootenai River at Tribal Ha~ Fall    1.72  NA      1.39   2.37   1.72   2.11 
+##  4 Kootenai River below Libby ~ Fall    1.91  NA      1.86   2.48   1.89   2.28 
+##  5 Kootenai River near Leonia ~ Fall    1.82  NA      1.52   2.22   1.81   2.12 
+##  6 Moyie River near mouth near~ Fall    0.037 NA     NA      0.037  0.03   0.044
+##  7 Yaak River near Troy MT      Fall    0.037 NA     NA      0.024  0.024  0.032
+##  8 Fisher River near Libby MT   Spring NA      0.037 NA      0.071  0.049  0.057
+##  9 Kootenai River at Porthill,~ Spring NA      1.27  NA      1.22   0.782  1.55 
+## 10 Kootenai River at Tribal Ha~ Spring NA      1.29  NA      1.17   0.907  0.914
+## 11 Kootenai River below Libby ~ Spring NA      2.32  NA     NA     NA      2.40 
+## 12 Kootenai River near Leonia ~ Spring NA      1.52  NA      1.30   1.13   1.12 
+## 13 Moyie River near mouth near~ Spring NA      0.037 NA      0.074  0.032  0.049
+## 14 Yaak River near Troy MT      Spring NA      0.037 NA      0.059  0.042  0.038
+## 15 Lake Creek near Troy MT      Fall   NA     NA      0.105  0.028  0.025  0.036
+## 16 Lake Creek near Troy MT      Spring NA     NA     NA      0.054  0.024  0.025
+## 17 Lake Koocanusa at forebay, ~ Spring NA     NA     NA      4.44  NA     NA
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{view}\NormalTok{(water\_se)}
+\FunctionTok{view}\NormalTok{(water\_data\_counts)}
+
+\CommentTok{\#shapiro\_wilk\_tests}
+
+\NormalTok{wq\_scatter\_matrix\_spring}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: Removed 4 rows containing non-finite outside the scale range
+## (`stat_density()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 4 rows containing missing values
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 23 rows containing missing values
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 4 rows containing missing values
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 4 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 19 rows containing missing values
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 23 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 19 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 19 rows containing non-finite outside the scale range
+## (`stat_density()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 19 rows containing missing values
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 4 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Removed 19 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+\end{verbatim}
+
+\pandocbounded{\includegraphics[keepaspectratio]{WaterQualityCode_files/figure-latex/unnamed-chunk-6-1.pdf}}
+
+\subsubsection{Limitations}\label{limitations}
+
+Data availability: not enough explanatory variables especially ones that
+are KNOWN to be important (DOM, pH namely)
+
+Insufficient resolution in samples collected over time - Had to merge
+data across years which dilutes or potentially enhances effects. Metal
+concentrations are known to vary significantly with season, which is why
+season was included as a dummy, however, they can also significantly
+vary year-to-year.
+
+\subsubsection{THINGS TO DISCUSS}\label{things-to-discuss}
+
+Non-normal data with discharge, why it is usually skewed and is usually
+logged in models
+
+\end{document}
