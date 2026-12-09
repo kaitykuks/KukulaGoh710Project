@@ -1,5 +1,5 @@
 ---
-title: "Water Quality Code"
+title: "Characterization of mining-related selenium contamination in water and biological tissues from the Kootenai River, Idaho and Montana -  Water Quality Code"
 author: "Kaitlyn Kukula"
 date: "`r Sys.Date()`"
 output:
