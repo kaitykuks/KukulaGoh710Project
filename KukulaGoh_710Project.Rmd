@@ -7,8 +7,6 @@ editor_options:
   chunk_output_type: console
 ---
 
-test 1
-
 ```{r libraries, message = FALSE, include = FALSE}
 
 library(moments) #package for skewness
@@ -98,153 +96,6 @@ bio_processed <- bio_raw %>%
 
 unique(bio_processed$sample_matrix)
 
-```
-
-```{r Trophic Wrangle, include = FALSE}
-#Importing Species Dictionary
-sp_dict <- read_excel("Data/Raw/USGS_All_Data_Tables.xlsx",
-    sheet = "Table3_Species-Dictionary",
-    skip = 1)
-
-sp_dict <- sp_dict |>
-  select(`Species ID`, `Field nickname`, Aggregation, `General trophic state (adults)`, `Invertebrate trait state (functional classification)`) |>
-  janitor::clean_names()
-
-sp_dict<- sp_dict |>
-    rename(
-      trophic_state = general_trophic_state_adults,
-      invert_fxn = invertebrate_trait_state_functional_classification)
-sp_dict <- sp_dict |>
-  mutate(
-    trophic_state = case_when(
-      aggregation == "periphyton" ~ "Periphyton",
-      species_id == "TRICH"       ~ "Carnivore",
-      species_id == "DIP"         ~ "Resource",
-      species_id == "MARG"        ~ "Filterer",
-      .default = trophic_state),
-trophic_level = case_when(
-      trophic_state %in% c("Periphyton", "Resource")                         ~ 1,
-      trophic_state %in% c("Herbivore", "Detritivore", "Filterer")           ~ 2,
-      trophic_state %in% c("Carnivore", "Planktivore", "Invertivore")        ~ 3,
-      trophic_state %in% c("Omnivore", "Piscivore", "Piscivore/invertivore") ~ 4,
-      .default = NA_real_),
-    trophic_level = factor(trophic_level,
-                           levels = 1:4,
-                           labels = c("L1_Resource", "L2_Pconsumer",
-                                      "L3_Sconsumer", "L4_TopPredator")))
-#data checks - all celar
-sp_dict |> count(trophic_state, trophic_level)
-
-sp_dict |> filter(is.na(trophic_level))
-
-#join to bio_processed
-sp_dict |> 
-  count(species_id) |> 
-  filter(n > 1)    # should return 0 rows - checking for duplicate species IDs
-
-anti_join(bio_processed, sp_dict, by = "species_id") |>
-  distinct(species_id)   # should return 0 rows - checking that no Species IDs are duplicated with join
-
-bio_processed <- bio_processed |>
-  left_join(sp_dict, by = "species_id")
-# bio_processed <- bio_processed |>
-#   select(-aggregation)
-
-trophic_df <- bio_processed |> 
-  filter(results_calculation=="raw", 
-         analyte == "Se")
-
-n_distinct(trophic_df$usgs_universal_id) # of unique taxa sampled (grouping matrices)
-  
-#Sample size checks
-trophic_df |> count(trophic_level == "L1_Resource") #n = 115
-trophic_df |> count(trophic_level == "L2_Pconsumer") #n = 296
-trophic_df |> count(trophic_level == "L3_Sconsumer") #n= 1036
-trophic_df |> count(trophic_level == "L4_TopPredator") #n = 431
-trophic_df |> 
-  filter(is.na(trophic_level)) |> 
-  count(species_id, aggregation) #missing values - SED, n = 27
-
-#write_csv(trophic_df, "trophic_df.csv")
-
-```
-
-```{r Trophic Descriptive, include = FALSE}
-troph_se_df <- trophic_df %>%
-  filter(!is.na(trophic_level), !is.na(result_value_mg_kg)) %>%
-  mutate(
-    trophic_level = factor(
-      trophic_level,
-      levels = c("L1_Resource", "L2_Pconsumer", "L3_Sconsumer", "L4_TopPredator"),
-      labels = c("L1 Resource", "L2 Primary\nconsumer",
-                 "L3 Secondary\nconsumer", "L4 Top\npredator"))) |> 
-  mutate(se      = result_value_mg_kg,
-         log_se = log(se))
-
-troph_se_summary <- troph_se_df |> 
-  group_by(trophic_level) |> 
-  summ_fun() %>%
-  mutate(across(where(is.numeric), ~ round(.x, 2)))
-
-troph_se_summary
-
-log_trophic_summary <- bind_rows(
-  troph_se_df |> 
-    group_by(trophic_level) |> 
-    log_summ_fun() |> 
-    mutate(trophic_level = as.character(trophic_level)), troph_se_df |> 
-     log_summ_fun() |> 
-    mutate(trophic_level = "All trophic levels (pooled)"))
-
-log_trophic_summary
-```
-
-```{r Trophic Plots, include = FALSE}
-trophic_log_box <- ggplot(troph_se_df, aes(trophic_level, log_se)) +
-  geom_boxplot(width = .4, outlier.shape = NA, alpha = .6) +
-  geom_jitter(width = .06, alpha = .6) +
-  labs(x = "Trophic Level", y = "ln Se concentration (ln mg/kg)",
-       title = "ln Se across trophic levels") 
-
-trophic_log_box
-
-trophic_log_violin <- ggplot(troph_se_df, aes(x = factor(trophic_level), y = log_se)) +
-  geom_violin() +
-  geom_jitter(width = 0.15, alpha = 0.5)+
-  labs(x = "Trophic Level", y = "ln Se concentration (ln mg/kg)",
-       title = "ln Se across trophic levels") 
-
-trophic_log_violin
-
-# Raw vs log histograms
-
-trophic_comp_hist <- troph_se_df |>
-  pivot_longer(c(se, log_se), names_to = "scale", values_to = "val") |>
-  mutate(scale = dplyr::recode(scale, se = "Se (mg/kg)", log_se = "ln Se (ln mg/kg)")) |>
-  ggplot(aes(val)) +
-  geom_histogram(bins = 15, colour = "white") +
-  facet_grid(trophic_level ~ scale, scales = "free") +
-  labs(x = "Value", y = "Count", title = "Distribution of Se before and after log transform") +
-  theme_bw()
-
-trophic_comp_hist
-
-install.packages("rbibutils")
-library(rbibutils)
-install.packages("glmmTMB")
-library(glmmTMB)
-
-#interaction between sample matrix and trophic level
-trophic_matrix <- trophic_df |> filter(sample_matrix %in% c("Fish_EGG", "Fish_LVR", "Fish_MSC"))
-
-m_add <- glmmTMB(result_value_mg_kg ~ trophic_level + sample_matrix + (1 | site_id),
-                 family = Gamma("log"), data = trophic_matrix)
-m_int <- update(m_add, . ~ trophic_level * sample_matrix + (1 | site_id))
-
-anova(m_add, m_int)
-
-emmeans(m_int, ~ trophic_level | sample_matrix, type = "response")
-pairs(emmeans(m_int, ~ trophic_level | sample_matrix), type = "response")
 ```
 
 # Question 3: Does Se concentration differ between tissue types in Mountain Whitefish?
@@ -427,7 +278,7 @@ tissue_comp_hist
 
 ```
 
-```{r tissue model, include = FALSE}
+```{r tissue model}
 #Initial model: within subjects repeated measure ANOVA
 within_tissue_aov <- afex::aov_ez(
   id = "fish_id",
@@ -442,8 +293,11 @@ print(within_tissue_aov) # prints GG corrected values on the model
 emmeans(within_tissue_aov, ~tissue) |> 
   pairs(adjust="tukey")
 
+tiss_norm <- performance::check_normality(within_tissue_aov)
+tiss_norm
+
 # assumptions
-## for diagnostics, building a lm()-type model which gives same error term as the afex (same F-stat
+## for diagnostics, building a lm()-type model which gives same error term as the afex (same F-stat)
 tissue_diag <- lm(log_se ~ tissue + fish_id, data = tissue_df)
 anova(tissue_diag)
 # (i) Zero conditional mean
@@ -452,6 +306,7 @@ diag_df <- tissue_df |>
   mutate(.fitted = fitted(tissue_diag),
          .resid  = resid(tissue_diag),
          .std    = rstandard(tissue_diag))
+
 
 ggplot(diag_df, aes(.fitted, .resid, colour = tissue)) +
   geom_point(alpha = 0.7) +
@@ -462,15 +317,14 @@ ggplot(diag_df, aes(.fitted, .resid, colour = tissue)) +
        title = "Residuals vs fitted: repeated-measures ANOVA (ln Se)") +
   theme_bw()
 
-install.packages("rstatix")
 library(rstatix)
 
-## Check normality per tissue type (raw data - not the model)
+## Normality: Distribution of ln(Se) across fish, separately for each tissue
 tissue_df |> 
   group_by(tissue) |> 
   shapiro_test(log_se)
 
-ggplot(tissue_df, aes(sample = log_se)) +
+qq_tiss_indiv <- ggplot(tissue_df, aes(sample = log_se)) +
   stat_qq() +
   stat_qq_line(color = "red") +
   facet_wrap(~ tissue, scales = "free") +
@@ -481,21 +335,75 @@ ggplot(tissue_df, aes(sample = log_se)) +
   ) +
   kukulagoh_theme
 
-## Normality of residuals (whole-model)
+qq_tiss_indiv
+## Normality: Distribution of paired between-tissue differences across fish
+tissue_differences <- tissue_df |>
+  select(fish_id, tissue, log_se) |>
+  pivot_wider(names_from = tissue, values_from = log_se) |>
+  mutate(
+    `Liver - Egg` = Liver - Egg,
+    `Muscle - Egg` = Muscle - Egg,
+    `Muscle - Liver` = Muscle - Liver
+  ) |>
+  select(fish_id, `Liver - Egg`, `Muscle - Egg`, `Muscle - Liver`) |>
+  pivot_longer(
+    cols = -fish_id,
+    names_to = "comparison",
+    values_to = "difference"
+  )
+
+qq_tiss_paired <- ggplot(tissue_differences, aes(sample = difference)) +
+  stat_qq() +
+  stat_qq_line(colour = "red") +
+  facet_wrap(~ comparison, scales = "free") +
+  labs(
+    title = "Normal Q-Q Plot by paired Tissue differences",
+    x = "Theoretical normal quantiles",
+    y = "Observed within-fish difference in ln(Se)"
+  ) +
+  kukulagoh_theme()
+
+qq_tiss_paired
+
+difference_normality <- tissue_differences |>
+  group_by(comparison) |>
+  summarise(
+    n = sum(!is.na(difference)),
+    W = unname(shapiro.test(difference)$statistic),
+    p_value = shapiro.test(difference)$p.value,
+    .groups = "drop"
+  )
+
+difference_normality
+
+## Model residual normality
 check_normality(within_tissue_aov) |> plot(type = "qq")
 
 # (ii) Independence and Identically Distributed
-# (iii) No large outliers
-tissue_df |> 
+# (iii) Outliers
+## ID outlying tissue observations
+tissue_outliers <- tissue_df |> 
   group_by(tissue) |> 
   identify_outliers(log_se)
+tissue_outliers
+
+#ID outlying tissue contrasts 
+contrast_tail_fish <- tissue_differences |>
+  group_by(comparison) |>
+  arrange(difference, .by_group = TRUE) |>
+  filter(row_number() <= 2 | row_number() > n() - 2) |>
+  ungroup()
+
+contrast_tail_fish
 
 # (v) Sphericity - already corrected for by afex aov
+
+# (vi) homoscedasticity
 
 
 ```
 
-Assumptions evaluation:
+Assumptions evaluation for initial model:
 - Normality: Data is not normal, gets worse with log-transformation.
 - Independence: Inheerently not independent due to within-subject design, but model deals with it by isolating within-subject changes across conditions from individual baselines. Still need to check for independence between subjects, as this can be violated by site/season
 - No multicolinearity because we only have one categorical predictor
@@ -504,15 +412,221 @@ Assumptions evaluation:
 - Lab/method confounder: tissue is confounded with analytical_laboratory (liver ~majority Menlo, egg/muscle ~majority EPA) Cannot be separated statistically (limitation)
 
 
+On normality analysis: Normality was assessed using Q–Q plots of ln-transformed Se concentrations, model residuals, and within-fish tissue differences, supplemented by Shapiro–Wilk tests. Tissue-specific distributions and model residuals showed tail departures. Paired differences were approximately linear over most of their distributions, although isolated tail observations remained. Shapiro–Wilk tests indicated departure from normality for muscle–egg differences (W = .950, p = .025), but not liver–egg (W = .984, p = .683) or muscle–liver differences (W = .984, p = .672).
+
+```{r Tissue outlier sensitivity, include = F}
+tissue_df_no_outliers <- tissue_df |>
+  anti_join(tissue_outliers, by = "fish_id") |>
+  droplevels()
+
+# Check how many fish were excluded
+tibble(
+  original_fish = n_distinct(tissue_df$fish_id),
+  excluded_fish = nrow(tissue_outliers),
+  remaining_fish = n_distinct(tissue_df_no_outliers$fish_id))
 
 
+# new sensitivity model
+within_tissue_aov_no_outliers <- afex::aov_ez(
+  id = "fish_id",
+  dv = "log_se",
+  data = tissue_df_no_outliers,
+  within = "tissue"
+)
+
+summary(within_tissue_aov_no_outliers)
+
+check_normality(within_tissue_aov_no_outliers) |> plot(type = "qq") #improved QQ
 
 
+# Comparison of GG-corrected results
+tissue_omnibus_comparison <- bind_rows(
+  as.data.frame(
+    afex::nice(within_tissue_aov, correction = "GG", es = "ges")
+  ) |>
+    mutate(analysis = "All fish", .before = 1),
+
+  as.data.frame(
+    afex::nice(
+      within_tissue_aov_no_outliers,
+      correction = "GG",
+      es = "ges"
+    )
+  ) |>
+    mutate(analysis = "Without outliers", .before = 1)
+)
+
+tissue_omnibus_comparison
+
+# pairwise sensitivity
+
+sensitivity_pairs <- bind_rows(
+  emmeans::emmeans(within_tissue_aov, ~ tissue) |>
+    pairs(adjust = "tukey") |>
+    summary(infer = c(TRUE, TRUE)) |>
+    as.data.frame() |>
+    mutate(analysis = "All fish", .before = 1),
+   emmeans::emmeans(within_tissue_aov_no_outliers, ~ tissue) |>
+    pairs(adjust = "tukey") |>
+    summary(infer = c(TRUE, TRUE)) |>
+    as.data.frame() |>
+    mutate(analysis = "Without outliers", .before = 1)
+)
+
+sensitivity_pairs |>
+  arrange(contrast, analysis)
+```
+The tissue effect remained statistically significant after excluding six fish flagged by the within-tissue outlier screen (full dataset: GG-corrected F(1.58, 83.72) = 1402.63, p < .001; sensitivity dataset: F(1.68, 78.94) = 1569.81, p < .001). Pairwise estimates changed little, and the ordering of tissue differences (Liver > Egg > Muscle) was unchanged. Generalized η² increased from .774 to .919, indicating that the omnibus effect-size estimate was more sensitive to exclusion than the estimated pairwise differences. The full dataset was retained for the primary analysis. Exclusion improved the visual normality diagnostics (Compare QQ plots) but produced little change in estimated tissue differences. All Tukey-adjusted pairwise comparisons remained statistically significant, with Se concentrations highest in liver, followed by egg and muscle. The full dataset was therefore retained for the primary analysis.
+
+#OPTIONAL: Trophic
+
+```{r OPTIONAL: Trophic Wrangle, include = FALSE}
+#Importing Species Dictionary
+sp_dict <- read_excel("Data/Raw/USGS_All_Data_Tables.xlsx",
+    sheet = "Table3_Species-Dictionary",
+    skip = 1)
+
+sp_dict <- sp_dict |>
+  select(`Species ID`, `Field nickname`, Aggregation, `General trophic state (adults)`, `Invertebrate trait state (functional classification)`) |>
+  janitor::clean_names()
+
+sp_dict<- sp_dict |>
+    rename(
+      trophic_state = general_trophic_state_adults,
+      invert_fxn = invertebrate_trait_state_functional_classification)
+sp_dict <- sp_dict |>
+  mutate(
+    trophic_state = case_when(
+      aggregation == "periphyton" ~ "Periphyton",
+      species_id == "TRICH"       ~ "Carnivore",
+      species_id == "DIP"         ~ "Resource",
+      species_id == "MARG"        ~ "Filterer",
+      .default = trophic_state),
+trophic_level = case_when(
+      trophic_state %in% c("Periphyton", "Resource")                         ~ 1,
+      trophic_state %in% c("Herbivore", "Detritivore", "Filterer")           ~ 2,
+      trophic_state %in% c("Carnivore", "Planktivore", "Invertivore")        ~ 3,
+      trophic_state %in% c("Omnivore", "Piscivore", "Piscivore/invertivore") ~ 4,
+      .default = NA_real_),
+    trophic_level = factor(trophic_level,
+                           levels = 1:4,
+                           labels = c("L1_Resource", "L2_Pconsumer",
+                                      "L3_Sconsumer", "L4_TopPredator")))
+#data checks - all celar
+sp_dict |> count(trophic_state, trophic_level)
+
+sp_dict |> filter(is.na(trophic_level))
+
+#join to bio_processed
+sp_dict |> 
+  count(species_id) |> 
+  filter(n > 1)    # should return 0 rows - checking for duplicate species IDs
+
+anti_join(bio_processed, sp_dict, by = "species_id") |>
+  distinct(species_id)   # should return 0 rows - checking that no Species IDs are duplicated with join
+
+bio_processed <- bio_processed |>
+  left_join(sp_dict, by = "species_id")
+# bio_processed <- bio_processed |>
+#   select(-aggregation)
+
+trophic_df <- bio_processed |> 
+  filter(results_calculation=="raw", 
+         analyte == "Se")
+
+n_distinct(trophic_df$usgs_universal_id) # of unique taxa sampled (grouping matrices)
+  
+#Sample size checks
+trophic_df |> count(trophic_level == "L1_Resource") #n = 115
+trophic_df |> count(trophic_level == "L2_Pconsumer") #n = 296
+trophic_df |> count(trophic_level == "L3_Sconsumer") #n= 1036
+trophic_df |> count(trophic_level == "L4_TopPredator") #n = 431
+trophic_df |> 
+  filter(is.na(trophic_level)) |> 
+  count(species_id, aggregation) #missing values - SED, n = 27
+
+#write_csv(trophic_df, "trophic_df.csv")
+
+```
 
 
+```{r Trophic Descriptive, include = FALSE}
+troph_se_df <- trophic_df %>%
+  filter(!is.na(trophic_level), !is.na(result_value_mg_kg)) %>%
+  mutate(
+    trophic_level = factor(
+      trophic_level,
+      levels = c("L1_Resource", "L2_Pconsumer", "L3_Sconsumer", "L4_TopPredator"),
+      labels = c("L1 Resource", "L2 Primary\nconsumer",
+                 "L3 Secondary\nconsumer", "L4 Top\npredator"))) |> 
+  mutate(se      = result_value_mg_kg,
+         log_se = log(se))
 
+troph_se_summary <- troph_se_df |> 
+  group_by(trophic_level) |> 
+  summ_fun() %>%
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
 
+troph_se_summary
 
+log_trophic_summary <- bind_rows(
+  troph_se_df |> 
+    group_by(trophic_level) |> 
+    log_summ_fun() |> 
+    mutate(trophic_level = as.character(trophic_level)), troph_se_df |> 
+     log_summ_fun() |> 
+    mutate(trophic_level = "All trophic levels (pooled)"))
+
+log_trophic_summary
+```
+
+```{r Trophic Plots, include = FALSE}
+trophic_log_box <- ggplot(troph_se_df, aes(trophic_level, log_se)) +
+  geom_boxplot(width = .4, outlier.shape = NA, alpha = .6) +
+  geom_jitter(width = .06, alpha = .6) +
+  labs(x = "Trophic Level", y = "ln Se concentration (ln mg/kg)",
+       title = "ln Se across trophic levels") 
+
+trophic_log_box
+
+trophic_log_violin <- ggplot(troph_se_df, aes(x = factor(trophic_level), y = log_se)) +
+  geom_violin() +
+  geom_jitter(width = 0.15, alpha = 0.5)+
+  labs(x = "Trophic Level", y = "ln Se concentration (ln mg/kg)",
+       title = "ln Se across trophic levels") 
+
+trophic_log_violin
+
+# Raw vs log histograms
+
+trophic_comp_hist <- troph_se_df |>
+  pivot_longer(c(se, log_se), names_to = "scale", values_to = "val") |>
+  mutate(scale = dplyr::recode(scale, se = "Se (mg/kg)", log_se = "ln Se (ln mg/kg)")) |>
+  ggplot(aes(val)) +
+  geom_histogram(bins = 15, colour = "white") +
+  facet_grid(trophic_level ~ scale, scales = "free") +
+  labs(x = "Value", y = "Count", title = "Distribution of Se before and after log transform") +
+  theme_bw()
+
+trophic_comp_hist
+
+install.packages("rbibutils")
+library(rbibutils)
+install.packages("glmmTMB")
+library(glmmTMB)
+
+#interaction between sample matrix and trophic level
+trophic_matrix <- trophic_df |> filter(sample_matrix %in% c("Fish_EGG", "Fish_LVR", "Fish_MSC"))
+
+m_add <- glmmTMB(result_value_mg_kg ~ trophic_level + sample_matrix + (1 | site_id),
+                 family = Gamma("log"), data = trophic_matrix)
+m_int <- update(m_add, . ~ trophic_level * sample_matrix + (1 | site_id))
+
+anova(m_add, m_int)
+
+emmeans(m_int, ~ trophic_level | sample_matrix, type = "response")
+pairs(emmeans(m_int, ~ trophic_level | sample_matrix), type = "response")
+```
 
 
 # Water Work Space
