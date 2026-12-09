@@ -78,69 +78,6 @@ log_summ_fun <- function(d) d |>
 
 ```
 
-## Bio Stuff
-
-```{r bio_dataset}
-
-# Importing raw dataset
-#bio_raw <- read.csv("~/KukulaGoh710Project/Data/Raw/USGS_Se_Raw_Bio_Data.csv", skip = 1)
-bio_raw <- read.csv("Data/Raw/USGS_Se_Raw_Bio_Data.csv", skip = 1)
-
-# Data wrangling
-bio_processed <- bio_raw %>%
-  janitor::clean_names() %>% 
-  separate_wider_delim(datetime_collected_start, delim = " ", names = c("date", "time")) %>% 
-  mutate(date = mdy(date)) %>% 
-  select(usgs_universal_id:date, organism_length_mm:remarks)
-
-unique(bio_processed$sample_matrix)
-
-# I think this is what it is but might want to double check, i couldn't find these exact codes in the metadata but it did mention that they tested different tissues 
-
-# EGG = Ovaries + eggs, MSC = muscle, LVR = liver, CAR = carcass, WB = whole body, TST =  Testes
-
-```
-
-
-## Water Stuff
-
-### Datasets
-
-```{r water_dataset}
-
-# Importing raw datasets
-water_raw <- read_csv("Data/Raw/USGS_Se_Raw_Water_Data.csv", skip = 1) %>% 
-  janitor::clean_names()
-
-# Import location data
-location_dict <- read_excel("Data/Raw/USGS_All_Data_Tables.xlsx",
-    sheet = "Table2_Site-Dictionary",
-    skip = 1) %>% 
-  janitor::clean_names()
-
-# Initial data wrangling
-sediment_holder <- bio_processed %>%
-  filter(simplified_sample_type == "sediment",
-         results_calculation != "average") %>%
-  select(usgs_universal_id:site_id, date, analyte, results_calculation, result_value_mg_kg) %>%
-  mutate(analyte = case_when(analyte == "Se" ~ "Se(part)"),
-         site_id = case_when(site_id == "KR13D" ~ "KR13",
-                             .default = site_id))
-
-water_processed <- water_raw %>%
-  mutate(date = mdy(sample_date)) %>%            # format dates
-  filter(sample_type == "Environmental",
-         analyte != "Hg") %>%           
-  left_join(location_dict, by = "site_id") %>%   # join lat/long data
-  select(date, usgs_site_number, site_name,      # select relevant columns
-        site_id, sample_type:qualifiers, 
-        latitude, longitude) %>% 
-  mutate(usgs_site_number = case_when(usgs_site_number == "12307750" ~ "12309500",
-                                      usgs_site_number == "12303500" ~ "12304500",
-                                      usgs_site_number == "12301919" ~ "12301933",
-                                      .default = usgs_site_number))
-
-```
 
 The original dataset contained three USGS sites that did not contain any gauge data (12307750, 12304500, and 12301933). These three sites were matched to the next closest USGS gauge station with at least discharge data available.
 
@@ -163,7 +100,40 @@ Continuous data
 63680: turbidity
 32315: Chlorophyll relative fluorescence [RFU]
 
-```{r usgs_continuous_data_function, eval = FALSE}
+## Water Stuff
+
+### Datasets
+
+```{r Processing Study Dataset, include = FALSE}
+
+# Importing raw datasets
+water_raw <- read_csv("Data/Raw/USGS_Se_Raw_Water_Data.csv", skip = 1) %>% 
+  janitor::clean_names()
+
+# Import location data
+location_dict <- read_excel("Data/Raw/USGS_All_Data_Tables.xlsx",
+    sheet = "Table2_Site-Dictionary",
+    skip = 1) %>% 
+  janitor::clean_names()
+
+# Initial data wrangling
+
+water_processed <- water_raw %>%
+  mutate(date = mdy(sample_date)) %>%            # format dates
+  filter(sample_type == "Environmental",
+         analyte != "Hg") %>%           
+  left_join(location_dict, by = "site_id") %>%   # join lat/long data
+  select(date, usgs_site_number, site_name,      # select relevant columns
+        site_id, sample_type:qualifiers, 
+        latitude, longitude) %>% 
+  mutate(usgs_site_number = case_when(usgs_site_number == "12307750" ~ "12309500",
+                                      usgs_site_number == "12303500" ~ "12304500",
+                                      usgs_site_number == "12301919" ~ "12301933",
+                                      .default = usgs_site_number))
+
+```
+
+```{r Scrubbing USGS Data, eval = FALSE, include = FALSE}
 
 #Create df of unique sites and dates
 continuous_fcn_df <- water_processed %>% 
@@ -387,9 +357,17 @@ tryCatch({
 
 ```
 
+Use this code chunk so you can bypass pulling USGS data:
+
+```{r Complete Se Dataset, include = FALSE}
+
+water_se <- read.csv("~/KukulaGoh710Project/Data/Processed/water_dataset_processed.csv")
+
+```
+
 ### Exploration, Visualization, and Data Summaries
 
-```{r}
+```{r Processed Data Summary, include = FALSE}
 
 # Summary stats of processed data
 
@@ -432,8 +410,7 @@ water_processed_stats_table
 
 ```
 
-
-``` {r}
+``` {r Total Dissolved [Se] Across the Watershed, include = FALSE}
 
 # Total dissolved Se concentrations in water samples from the Kootenai River watershed study area in the Spring
 total_se_all_years <- water_processed %>% 
@@ -452,9 +429,9 @@ total_se_all_years <- water_processed %>%
 
 ```
 
-```{r}
+```{r Se Speciation Summary Statistics, include = FALSE}
 
-# Summary statistics for dissolved Se concentrations in water samples from the Kootenai River watershed study area by season (across all study years, 2018-2023)
+# Summary statistics for dissolved Se species in water samples from the Kootenai River watershed study area by season (across all study years, 2018-2023)
 se_speciation_watershed_seasonal <- water_processed %>%
   mutate(year = year(date),
          month = month(date),
@@ -473,56 +450,38 @@ se_speciation_watershed_seasonal <- water_processed %>%
 
 ```
 
-```{r other_exploration, eval = F}
+```{r Se Speciation Plots, include = FALSE}
 
 # Summed dissolved Se speciation in water samples in the Kootenai River watershed and percentage of total dissolved Se concentration in 2021
-se_speciation_site_2021 <- water_processed %>% 
-  filter(year(date) == "2022",
+se_speciation_by_site <- water_processed %>% 
+  filter(#year(date) == "2021",
          analyte != "Se(part)") %>% 
   mutate(year = year(date),
          month = month(date),
          season = case_when(month %in% c(3,4,5) ~ "Spring",
                             month %in% c(8,9,10) ~ "Fall")) %>% 
   na.omit(season) %>% 
-  group_by(site_name, analyte, season) %>% 
-  summarise(total = sum(result, na.rm = TRUE)) %>% 
-  ungroup() %>% 
-  filter(season =="Spring")
-
-
-se_speciation_site_2021_plot <- ggplot(se_speciation_site_2021,
-                                       aes(x = site_name, y = total, fill = analyte)) +
-  geom_bar(position = "fill", stat = "identity") +
-  labs(title = "Selenium Speciation by Site", 
-       subtitle = "Spring 2021",
-       x = "", y = "Percentage", 
-       fill = "Species") +
-  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1),
-        legend.position = "right")
-se_speciation_site_2021_plot
-
-# Summed dissolved and suspended Se speciation in water samples in the Kootenai River watershed with sediment data and percentage of total dissolved Se concentration in 2021
-
-se_full_speciation_site_2021 <- water_processed %>% 
-  filter(year(date) == "2021",
-         site_id %in% c("KR13", "KR2", "KR6", "KR9.2", "LC")) %>% 
-  mutate(year = year(date),
-         month = month(date),
-         season = case_when(month %in% c(3,4,5) ~ "Spring",
-                            month %in% c(8,9,10) ~ "Fall")) %>%
-  group_by(site_name, analyte, season, date, year, month) %>% 
-  summarise(total = sum(result, na.rm = TRUE)) %>% 
+  group_by(site_name, analyte, season, year) %>% 
+  summarise(total = sum(result, na.rm = TRUE)*100) %>% 
   ungroup()
 
+se_speciation_by_site_plot <- ggplot(se_speciation_by_site,
+                                       aes(x = site_name, y = total, fill = analyte)) +
+  geom_bar(position = "fill", stat = "identity") +
+  labs(title = "Selenium Speciation by Site",
+       x = "", y = "Fraction", 
+       fill = "Species") +
+  theme(axis.text.x = element_text(angle = 90, vjust = 1, hjust = 1),
+        legend.position = "right") +
+  facet_wrap(vars(year, season), ncol = 3)
+
+se_speciation_by_site_plot
+
 ```
 
-#### Use this code chunk if you want to bypass pulling USGS data
 
-```{r water_se_final}
 
-water_se <- read.csv("~/KukulaGoh710Project/Data/Processed/water_dataset_processed.csv")
-
-```
+## Linear Model
 
 ### Linear Model Data
 
@@ -532,30 +491,7 @@ Available water quality parameters are: 00060: Discharge, 00065: Gage height, 00
 
 Data were averaged over the Spring and Fall months defined.
 
-```{r wq_lm_dataset, eval = FALSE}
-
-#Join data to the final df
-water_se <- water_processed %>%
-  filter(sample_type != "Se(part)") %>%
-  mutate(year = year(date),
-         month = month(date),
-         day = day(date),
-         season = case_when(month %in% c(3,4,5) ~ "Spring",
-                            month %in% c(8,9,10) ~ "Fall")) %>%
-  select(date, year, month, day, season, site_name, site_id, usgs_site_number, analyte, result) %>%
-  group_by(site_name, year, month, day, date, season, usgs_site_number) %>%
-  summarise(total_se = sum(result, na.rm = TRUE)) %>%
-  ungroup() %>%
-  arrange(year) %>%
-  filter(season %in% c("Fall", "Spring"))  %>%
-  left_join(continuous_fcn_df, by = c("usgs_site_number", "date")) %>% 
-  unnest(c(gage, discharge, pH, DO, pycocyanin, turbidity, chlorophyll, temperature, conductance))
-
-write.csv(water_se, file = "~/KukulaGoh710Project/Data/Processed/water_dataset_processed.csv")
-
-```
-
-```{r water_data_availability}
+```{r , include =}
 
 exp_var <- c("Gage", "Gage, Discharge", "Gage, Discharge, Temperature")
 spring_counts <- as.double(c(count(water_se %>% filter(season == "Spring",
@@ -626,8 +562,6 @@ wq_scatter_matrix_fall
 # However, none of the variables in the Fall dataset appear skewed.
 
 ```
-
-## Linear Models
 
 To model total selenium concentrations as a function of water quality parameters, a fixed effect linear model was applied. This model controls for all variables, whether they are observed or not, as long as they are consistent within a larger category (https://theeffectbook.net/ch-FixedEffects.html). Such a model was necessary for this application as variables were merged across years and sites as previously described. These fixed effects were each evaluated before a final model was designated.
 
@@ -789,10 +723,13 @@ water_feols_2_trans_summary
 
 As suggested above, log transformations of total_se and discharge were evaluated to determine which may provide the strongest model **(Table water_feols_2_trans_summary)**. Transforming both variables offered the strongest model based on adjusted R^2^, within R^2^, RMSE, and explanatory variable significance, however, performance was only marginally greater than all other variations. In fact, the adjusted R^2^ values for all four tested combinations ranged from ***0.823 to 0.973***. Within R^2^ and RMSE were also similar as seen in **Table water_feols_2_trans_summary**. Transforming both variables provided the strongest explanatory variable significance, although the significance is only marginal. Nonetheless, although it is clear that logarithmically transforming total_se and discharge only marginally increased final model performance, the transformation was kept in the final model.
 
+To ensure that the model was robust against heteroskedasticity, the model summary was recomputed with the variance-covariance matrix (vcov) argument equal to "hetero" (results not shown). This inclusion did not alter the R^2^ values or the RMSE, but it did increase the explanatory variable p-values, making them less significant. For this reason the final model did not include this adjustment. 
+
 ```{r Final Gage and Discharge Model}
 
 # Final MLR
-water_feols_2 <- feols(log_total_se ~ gage + log_discharge + season | year + usgs_site_number, data = water_se_2)
+water_feols_2 <- feols(log_total_se ~ gage + log_discharge + season | year + usgs_site_number, 
+                       data = water_se_2)
 summary(water_feols_2)
 
 ```
@@ -827,19 +764,28 @@ res_vs_fit_2 <- ggplot(water_se_2, aes(x = water_feols_2.fit, y = water_feols_2.
   geom_point() +
   geom_hline(yintercept = 0, col = "red", lwd = 1) +
     geom_text_repel(data = water_se_2 %>% filter(abs(water_feols_2.res) > 0.5),
-                  aes(x = water_feols_2.fit, y = water_feols_2.res,
-                      label = site_name), col='blue',
+                  aes(x = water_feols_2.fit,
+                      y = water_feols_2.res,
+                      label = site_name),
+                  col='blue',
+                  size = 3,
                   nudge_x = -1.5) +
   labs(title = "Model 2 Residual vs Fitted Plot",
-       subtitle = "Explanatory Variables: ln(discharge) and gage",
+       subtitle = "Explanatory Variables: ln(discharge) and gage  \n Fixed Effects: year and usgs_site_number",
        x = "Fitted Value",
        y = "Residuals") +
   kukulagoh_theme
 
 res_vs_fit_2
 
+# Recompute summary with vcov = "hetero"
+summary(water_feols_2, vcov = "hetero")
+
 ```
 
+The residuals were evaluated in a residuals versus fitted plot. There are two obvious clusters of residuals which is likely due to **what**. Nonetheless, the data are evenly distributed across the zero line suggesting homoskedasticity.
+
+The residuals range from merely `rmin(water_se_2$water_feols_2.re)` to `r max(water_se_2$water_feols_2.res)`. Based on this figure, there is not a clear indication that interactions or quadratics were omitted from the model. However, it is likely that an explanatory variable or fixed effect was omitted (described in detail below). 
 
 ```{r Gage and Discharge Other Assumptions, eval = FALSE}
 
@@ -947,7 +893,7 @@ lm_summary_table
 
 ### Stuff for office hours
 
-```{r}
+```{r, eval = FALSE}
 
 water_processed_stats_table
 total_se_all_years
