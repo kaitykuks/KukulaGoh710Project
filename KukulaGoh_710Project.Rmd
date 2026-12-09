@@ -360,8 +360,7 @@ qq_tiss_paired <- ggplot(tissue_differences, aes(sample = difference)) +
     title = "Normal Q-Q Plot by paired Tissue differences",
     x = "Theoretical normal quantiles",
     y = "Observed within-fish difference in ln(Se)"
-  ) +
-  kukulagoh_theme()
+  ) + kukulagoh_theme
 
 qq_tiss_paired
 
@@ -1089,7 +1088,21 @@ water_data_counts <- data.frame(exp_var = exp_var,
 
 ```
 
-```{r Spring Matrix, include = FALSE}
+```{r Full Scatter Matrix, include = FALSE}
+
+wq_scatter_matrix <- ggpairs(water_se, 
+        columns = c("discharge", "gage", "temperature", "season", "total_se"),
+        title = "", 
+        axisLabels = "show",
+        lower = list(continuous = wrap("points", size = 0.4)),
+        upper = list(continuous = wrap("cor", size = 3)))
+wq_scatter_matrix
+
+# Based on the scatter matrix, discharge and total Se appear to be positively skewed.
+
+```
+
+```{r Spring Scatter Matrix, include = FALSE}
 
 wq_scatter_matrix_spring <- ggpairs(water_se %>% filter(season=="Spring"), 
         columns = c("discharge", "gage", "temperature", "total_se"),
@@ -1103,7 +1116,7 @@ wq_scatter_matrix_spring
 
 ```
 
-```{r Fall Matrix, include = FALSE}
+```{r Fall Scatter Matrix, include = FALSE}
 
 wq_scatter_matrix_fall <- ggpairs(water_se %>% filter(season=="Fall"), 
         columns = c("discharge", "gage", "temperature", "total_se"),
