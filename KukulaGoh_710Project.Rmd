@@ -18,21 +18,19 @@ library(ggplot2)
 library(readxl)
 library(dataRetrieval)
 library(moments)
-install.packages(c("performance", "see"))
 library(performance)
 library(emmeans)
 library(GGally)
 library(lmtest)
 library(car)
-
-install.packages('curl')
+library(ggrepel)
+library(fixest)
+library(modelsummary)
 
 ```
 
 ```{r}
-
 rm(list=ls())
-
 ```
 
 ```{r Plot Theme, echo = FALSE, include = FALSE}
