@@ -52,7 +52,7 @@ theme_set(kukulagoh_theme)
 
 ```
 
-```{r Summary Stats Function, echo = FALSE, include = FALSE}
+```{r Summary Stats Function, include = FALSE}
 
 # Summ stats function for Se
 summ_fun <- function(d) d |>
@@ -81,7 +81,7 @@ log_summ_fun <- function(d) d |>
 
 ## Bio Stuff
 
-```{r Biology Dataset}
+```{r Biology Dataset, include = FALSE}
 
 # Importing raw dataset
 #bio_raw <- read.csv("~/KukulaGoh710Project/Data/Raw/USGS_Se_Raw_Bio_Data.csv", skip = 1)
@@ -98,7 +98,7 @@ unique(bio_processed$sample_matrix)
 
 ```
 
-```{r Trophic Wrangle}
+```{r Trophic Wrangle, include = FALSE}
 #Importing Species Dictionary
 sp_dict <- read_excel("Data/Raw/USGS_All_Data_Tables.xlsx",
     sheet = "Table3_Species-Dictionary",
@@ -167,7 +167,7 @@ trophic_df |>
 
 ```
 
-```{r Trophic Descriptive}
+```{r Trophic Descriptive, include = FALSE}
 troph_se_df <- trophic_df %>%
   filter(!is.na(trophic_level), !is.na(result_value_mg_kg)) %>%
   mutate(
@@ -197,7 +197,7 @@ log_trophic_summary <- bind_rows(
 log_trophic_summary
 ```
 
-```{r Trophic Plots}
+```{r Trophic Plots, include = FALSE}
 trophic_log_box <- ggplot(troph_se_df, aes(trophic_level, log_se)) +
   geom_boxplot(width = .4, outlier.shape = NA, alpha = .6) +
   geom_jitter(width = .06, alpha = .6) +
@@ -232,7 +232,6 @@ library(rbibutils)
 install.packages("glmmTMB")
 library(glmmTMB)
 
-
 #interaction between sample matrix and trophic level
 trophic_matrix <- trophic_df |> filter(sample_matrix %in% c("Fish_EGG", "Fish_LVR", "Fish_MSC"))
 
@@ -253,7 +252,7 @@ H0: mean ln(Se) is equal in muscle, liver, and egg:  mu_muscle = mu_liver = mu_e
 Ha: at least one tissue differs.
 alpha = 0.05; post hoc pairwise contrasts with Tukey/Holm adjustment.
 
-```{r 3a_Tissue data wrangling}
+```{r 3a_Tissue data wrangling, include = FALSE}
 se_tissue <- bio_processed |>
   filter(
     simplified_sample_type == "fish",
@@ -314,7 +313,7 @@ levels(tissue_df$tissue)
 
 ```
 
-```{r 3b Tissue Descriptive Stats}
+```{r 3b Tissue Descriptive Stats, include = FALSE}
 colSums(is.na(tissue_df))                       # all-NA columns (subsample_wet_wt_g, invert_fxn) are irrelevant here
 count(tissue_df, tissue, sample_dry_wt_method)  # liver dry wt is mostly "estimated" (fixed 77.4% moisture)
 count(tissue_df, tissue, analytical_laboratory) # lab is almost perfectly confounded with tissue
@@ -426,7 +425,7 @@ tissue_comp_hist
 
 ```
 
-```{r tissue model}
+```{r tissue model, include = FALSE}
 #Initial model: within subjects repeated measure ANOVA
 within_tissue_aov <- afex::aov_ez(
   id = "fish_id",
