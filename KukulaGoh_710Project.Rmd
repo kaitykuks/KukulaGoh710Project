@@ -983,7 +983,27 @@ se_speciation_watershed_seasonal <- water_processed %>%
             median = median(result),
             q75 = quantile(result, probs = 0.75),
             maximum = max(result)) %>%
-  mutate(across(where(is.numeric), ~ round(.x, 2)))
+  mutate(across(where(is.numeric), ~ round(.x, 2))) %>% 
+  gt() %>% 
+ 
+  tab_options(table.width = pct(80)) %>% 
+  cols_width(everything() ~ px(50)) %>% 
+  tab_header(
+    title = md("Summary Statistics of Dissolved Selenium Species"),
+    subtitle = "across the Kootenai River watershed, 2018 - 2023") %>% 
+  
+  cols_label(
+    season = "Season",
+    n = "Observations",
+    minimum = "Minimum",
+    q25 = "25th Quartile", 
+    mean = "Mean",
+    median = "Median",
+    q75 = "75th Quartile",
+    maximum = "Maximum") %>%
+  cols_align(
+    align = "center")
+  
 
 ```
 
@@ -1027,14 +1047,13 @@ water_see_summ_table <- water_se %>%
             median = median(total_se),
             q75 = quantile(total_se, probs = 0.75),
             maximum = max(total_se)) %>%
-  mutate(across(where(is.numeric), ~ round(.x, 2)))
-
-water_see_summ_table <- water_see_summ_table %>% 
+  mutate(across(where(is.numeric), ~ round(.x, 2))) %>% 
   gt() %>% 
   tab_options(table.width = pct(80)) %>% 
   cols_width(everything() ~ px(50)) %>% 
   tab_header(
-    title = md("Summary Statistics of Water Quality Dataset")) %>% 
+    title = "Summary Statistics of Total Dissolved Selenium",
+    subtitle = "across the Kootenai River watershed, 2018 - 2023") %>% 
   cols_label(
     season = "Season",
     n = "Observations",
@@ -1084,7 +1103,19 @@ water_data_counts <- data.frame(exp_var = exp_var,
                                 spring = spring_counts,
                                 fall = fall_counts,
                                 total = total_counts,
-                                percentage = percentage)
+                                percentage = percentage) %>% 
+  gt() %>% 
+  tab_options(table.width = pct(60)) %>% 
+  tab_header(
+    title = "Observations Available in the Final Dataset",
+    subtitle = "based on USGS gage station data availability") %>% 
+  cols_label(exp_var = "Explanatory Variable",
+             spring = "Spring",
+             fall = "Fall",
+             total = "Total",
+             percentage = "Percentage")
+
+water_data_counts
 
 ```
 
@@ -1217,21 +1248,21 @@ wi_r2_2 <- as.double(c(fitstat(water_feols_2a, "wr2"), fitstat(water_feols_2b, "
 rmse_2 <- as.double(c(fitstat(water_feols_2a, "rmse"), fitstat(water_feols_2b, "rmse"), fitstat(water_feols_2c, "rmse")))
 
 water_feols_2_fe_summary <- data.frame(model = model_2,
-                                       adj_r2 = adj_r2_2,
-                                       within_r2 = wi_r2_2,
-                                       rmse = rmse_2)
+                                       adj_r2 = round(adj_r2_2, 4),
+                                       within_r2 = round(wi_r2_2, 4),
+                                       rmse = round(rmse_2, 4)) %>%
+  gt() %>%
+  tab_options(table.width = pct(60)) %>%
+  tab_header(
+    title = "Model Statistics for Fixed Effect Assessment",
+    subtitle = "Varying fixed effects of year and usgs_site_number") %>% 
+  cols_label(
+    model = "Model",
+    adj_r2 = "Adjusted R2",
+    within_r2 = "Within R2",
+    rmse = "RMSE")
 
-
-# Create a table of final model with different log transformations
-model_2 <- c("year", "usgs_site_number", "year + usgs_site_number")
-adj_r2_2 <-as.double(c(fitstat(water_feols_2a, "ar2"), fitstat(water_feols_2b, "ar2"), fitstat(water_feols_2c, "ar2")))
-wi_r2_2 <- as.double(c(fitstat(water_feols_2a, "wr2"), fitstat(water_feols_2b, "wr2"), fitstat(water_feols_2c, "wr2")))
-rmse_2 <- as.double(c(fitstat(water_feols_2a, "rmse"), fitstat(water_feols_2b, "rmse"), fitstat(water_feols_2c, "rmse")))
-
-water_feols_2_fe_summary <- data.frame(model = model_2,
-                                       adj_r2 = adj_r2_2,
-                                       within_r2 = wi_r2_2,
-                                       rmse = rmse_2)
+water_feols_2_fe_summary
 
 ```
 
@@ -1269,11 +1300,20 @@ rmse_transformation <- as.double(c(fitstat(water_feols_2c_log.log, "rmse"),
                                    fitstat(water_feols_2c_se.dis, "rmse")))
 
 water_feols_2_trans_summary <- data.frame(model = model_2_transformation,
-                                       adj_r2 = adj_r2_transformation,
-                                       within_r2 = wi_r2_transformation,
-                                       rmse = rmse_transformation)
+                                       adj_r2 = round(adj_r2_transformation, 4),
+                                       within_r2 = round(wi_r2_transformation, 4),
+                                       rmse = round(rmse_transformation, 4))
 
-water_feols_2_trans_summary
+water_feols_2_trans_summary <- water_feols_2_trans_summary %>% gt()  %>%
+  tab_options(table.width = pct(70)) %>%
+  tab_header(
+    title = "Model Statistics for Log Transformation Assessment",
+    subtitle = "Varying log transformation of total_se and discharge") %>% 
+  cols_label(
+    model = "Model",
+    adj_r2 = "Adjusted R2",
+    within_r2 = "Within R2",
+    rmse = "RMSE")
 
 ```
 
@@ -1282,8 +1322,10 @@ water_feols_2_trans_summary
 # Final MLR
 water_feols_2 <- feols(log_total_se ~ gage + log_discharge + season | year + usgs_site_number, 
                        data = water_se_2)
-summary(water_feols_2)
 
+water_feols_2_table <- modelsummary(water_feols_2, output = "gt") %>%
+  tab_header(title = "Fixed-Effects Regression Results",
+             subtitle = "Explanatory Variables: gage and ln(discharge)")
 ```
 
 ```{r Gage and Discharge Residual vs Fitted, include = FALSE}
@@ -1317,16 +1359,6 @@ res_vs_fit_2
 summary(water_feols_2, vcov = "hetero")
 
 ```
- 
-```{r Gage and Discharge Other Assumptions, eval = FALSE, include = FALSE}
-
-# Shapiro Wilk test
-shapiro.test(resid(water_feols_2))
-
-# Conduct VIF test
-vif(water_feols_2) ##### **THIS DOESNT WORK**
-
-```
 
 ### Gage + Discharge + Temperature
 
@@ -1349,29 +1381,12 @@ res_vs_fit_2 <- ggplot(water_se, aes(x = water_feols_2.fit, y = water_feols_2.re
   xlab("Fitted Risk Score") + ylab("Residuals") + theme_classic()
 res_vs_fit_2
 
-# # Scatterplot of measurements with an absolute residual greater than 5
-# res_outliers <- ggplot(water_se, aes(x = water_feols_1.fit, y = water_feols_1.res)) +
-#   geom_point() +
-#   geom_hline(yintercept = 0, col = "red", lwd = 1) +
-#   geom_text_repel(data = water_se %>% filter(abs(water_feols_1.res) > 5),
-#                   aes(x = water_feols_1.fit, y = water_feols_1.res,
-#                       label = site_name), col='blue',
-#                   nudge_x = -1.5) +
-#   labs(x = "Fitted Risk Score",
-#        y = "Residuals",
-#        title = "Model 1 Residual vs Fitted Plot",
-#        subtitle = "Counties with residuals greater than five") +
-#   theme_classic() +
-#   theme(plot.title = element_text(hjust = 0.5),
-#         plot.subtitle = element_text(hjust = 0.5))
-# res_outliers
-
 ```
 
 ``` {r Gage, Discharge, and Temperature Model, eval = FALSE, include = FALSE}
 
 # Multiple Linear Model: gage, discharge, and temperature
-water_feols_3 <- feols(total_se ~ gage + log_discharge + temperature + season | year, data = water_se, cluster = ~usgs_site_number)
+water_feols_3 <- feols(total_se ~ gage + log_discharge + temperature + season | year + usgs_site_number, data = water_se, cluster = ~usgs_site_number)
 summary(water_feols_3) 
 
 glance(water_feols_3) %>% 
@@ -1384,67 +1399,32 @@ glance(water_feols_3) %>%
 
 ```
 
-```{r wq_lm_tables, eval = FALSE, include = FALSE}
-
-# Summary statistics for model
-lm_summary_table <- water_feols_1 %>% select(r.squared:p.value) %>% 
-gt() %>% 
-  
-  tab_options(table.width = pct(80)) %>% 
-  
-  cols_width(
-    c(r.squared)~ px(50), #sets length column to 100 pixels
-    everything() ~ px(50))|> #sets all other columns to 80 pxls
-  
-  tab_header(
-    title = md("Summary Statistics of Linear Model")) %>% 
- 
-  fmt_number(columns = c(r.squared), decimals=2) |>
-  fmt_number(columns = c(adj.r.squared), decimals = 2) |>
-  fmt_number(columns = c(sigma), decimals = 2) |>
-  fmt_number(columns = c(statistic), decimals = 3) |>
-  fmt_scientific(columns = c(p.value), decimals = 2) %>% 
-
-cols_label(
-    r.squared = "R Sq.",
-    adj.r.squared = "Adjusted R Sq.",
-    sigma = "Sigma",
-    statistic = "Statistic",
-    p.value = "p-value") %>%
-  
-cols_align(
-    align = "center")
-
-lm_summary_table
-
-```
-
-# Stuff for office hours
-
-```{r, eval = FALSE, include = FALSE}
-
-water_processed_stats_table
-total_se_all_years
-view(water_se)
-view(water_data_counts)
-
-#shapiro_wilk_tests
-
-wq_scatter_matrix_spring
-
-```
 
 
 ***REPORT SECTION***
 
 # Introduction
 
+Extensive open-pit coal mining in the Elk River watershed of the southeastern Kootenay district of British Columbia, Canada has led to historically high concentrations of mining-related pollutants. Elk Valley coal mines have been in operation for over 120 years and comprise 85% of Canada’s steelmaking coal (Government of British Columbia, 2024). There are currently four active mines, two non-producing mines, and three currently proposed mines in the Elk River watershed. The Elk and Kootenai/y rivers originate in the Canadian Rockies and flow into the Koocanusa Reservoir that spans the Canadian-US border before continuing to flow through Ktunaxa lands and the states of Montana and Idaho before returning to British Columbia, where it empties into the Columbia River (Map 1: Kootenai River & Watershed (Mohr and Archey, 2024). There is evidence that the mining in the region is contaminating downstream rivers in the US, raising an interesting international question of who is responsible for reclamation and cleanup (Storb et al., 2023).	
+
+International Kootenay Lake Board of Control, USGS, British Columbia Association of First Nations, Confederated Salish and Kootenai Tribes, Kootenai Tribe of Idaho. In this study, we will be using a dataset developed by the USGS between 2018 and 2023 that evaluates selenium (Se) in water, sediment, periphyton, benthic invertebrates, and fish tissues from the Kootenai River in Montana and Idaho (Murray et al., 2025). This study included three semi-annual sampling events (Fall 2020, Spring 2021, and Fall 2021) with limited water quality data from September 2018 to 2023. Water and sediment chemistry data include a range of selenium species concentrations at four sites. These data will be matched with USGS gauge data on temperature, pH, and other water quality parameters such as dissolved oxygen and salinity when available. The nearest USGS gauge will be matched with each study site. Biological data were collected to support a food-web scale analysis. Three types of periphyton, 44 types of invertebrates, and five main fish species were analyzed for a combination of whole-body or tissue-specific Se concentrations. Four additional fish species were occasionally sampled. In total, this dataset includes the following sample counts:
+
+* 292 water sample results from 83 water samples
+* 27 sediment results
+* 114 periphyton results
+* 343 benthic invertebrate results
+* 1,448 fish tissue results from 524 individual fish
 
 
 # Research Questions and Hypotheses
 
+This study is loosely based on an ecological risk assessment, where exposure and accumulation scenarios will be modeled. Two research questions were evaluated.
 
+* Question 1: Can dissolved Se concentration be predicted by water quality parameters?
 
+Based on aquatic chemistry principles, it was hypothesized that water quality parameters such as discharge and pH could be used to model selenium concentrations in the Kootenaii River.
+
+* Question 2:
 
 # Selenium Bioavailability 
 
@@ -1481,7 +1461,7 @@ These variables were hypothesized to explain Se concentrations in surface waters
 
 ## Selenium Speciation and Concentrations
 
-Seven dissolved Se species were available in the dataset **(Table se_speciation_watershed_seasonal)**. **Add more information on what these species are and which are the most important** These species were present with varying frequencies Importantly, sediment-associated Se was also available in the dataset but was excluded from this analysis as key explanatory variables such as dissolved organic matter concentration, sediment type, and sediment depth could not be reasonably acquired for this anaysis.
+Seven dissolved Se species were available in the dataset **(Table se_speciation_watershed_seasonal)**. **Add more information on what these species are and which are the most important** These species were present with varying frequencies. Importantly, sediment-associated Se was also available in the dataset but was excluded from this analysis as key explanatory variables such as dissolved organic matter concentration, sediment type, and sediment depth could not be reasonably acquired for this anaysis.
 
 ```{r se_speciation_watershed_seasonal}
 se_speciation_watershed_seasonal
@@ -1525,7 +1505,7 @@ As data availability is limited, multiple models were considered in a "tiered" a
 water_data_counts
 ```
 
-First, a simple linear model with gage as the explanatory variable was considered. This explanatory variable had the most complete dataset, being available for 63/63 (100%) observations. Discharge was then added to the model, being available for 55/63 (87.30%) observations. Finally, temperature was added to the model, available for 19/63 (30.16)% of observations. The other explanatory variables that were queried from USGS gage stations were unfortunately not available for sufficient observations to be included in the analysis. This limitation is discussed in more detail below.
+First, a simple linear model with gage as the explanatory variable was considered. This explanatory variable had the most complete dataset, being available for 63/63 (100%) observations. However, it was deemed that a simple model may be insufficient so this was not evaluated. Discharge was then added to the model, being available for 55/63 (87.30%) observations. Finally, temperature was considered for addition to the model, however, this variable was only available for 19/63 (30.16)% of observations. The other explanatory variables that were queried from USGS gage stations were unfortunately not available for sufficient observations to be included in the analysis. Ultimately, temperature and other variables were not included in the model based on small sample size. This limitation is discussed in more detail below.
 
 A scatter matrix with the three proposed explanatory variables was created for spring and fall, independently **(Figure wq_scatter_matrix_spring)**. The scatter matrix with spring data suggests that both discharge and total selenium (total_se) should be log transformed, though this is not observed in the fall matrix. Correlation coefficients are potentially concerning between gage and discharge during both the spring (0.723) and fall (0.710).
 
@@ -1533,10 +1513,6 @@ A scatter matrix with the three proposed explanatory variables was created for s
 wq_scatter_matrix_spring
 wq_scatter_matrix_fall
 ```
-
-### Gage Model
-
-Write up a brief section here
 
 ### Gage and Dischange Model
 
@@ -1556,7 +1532,7 @@ As suggested above, log transformations of total_se and discharge were evaluated
 water_feols_2_trans_summary
 ```
 
-Transforming both variables offered the strongest model based on adjusted R^2^, within R^2^, RMSE, and explanatory variable significance, however, performance was only marginally greater than all other variations. In fact, the adjusted R^2^ values for all four tested combinations ranged from ***0.823 to 0.973***. Within R^2^ and RMSE were also similar as seen in **Table water_feols_2_trans_summary**. Transforming both variables provided the strongest explanatory variable significance, although the significance is only marginal. Nonetheless, although it is clear that logarithmically transforming total_se and discharge only marginally increased final model performance, the transformation was kept in the final model.
+When the response variable total_se was log transformed, log transforming the discharge variable had only minimal effect based on adjusted R^2^, within R^2^, RMSE, and explanatory variable significance. The same could be seen when the non-transformed total_se was the response variable. Transforming both variables did appear to result in the strongest model performance and was utilized in the final model.
 
 To ensure that the model was robust against heteroskedasticity, the model summary was recomputed with the variance-covariance matrix (vcov) argument equal to "hetero" (results not shown). This inclusion did not alter the R^2^ values or the RMSE, but it did increase the explanatory variable p-values, making them less significant. For this reason the final model did not include this adjustment.
 
@@ -1568,14 +1544,13 @@ Y_{it} = $\beta_1 X_{1it} + $\beta_2 X_{2it} + $\gamma D1_{i} + $\alpha_1 + $\la
 *Variable Format*
 ln(total_se) = $\beta_1 gage + $\beta_2 ln(discharge) + $\gamma season + $\alpha_1 + $\lambda_t + u_{it}
 
-*Season Equation*
-log(total_se) = `coef(water_feols_2)[1]`gage + `coef(water_feols_2)[2]`ln(discharge) + `coef(water_feols_2)[3]`spring + $\alpha_1 + $\lambda_t + u_{it}
+The model statistics and coefficients are available in **Table water_feols_2_table**.
 
-*Spring Equation*
-log(total_se) = `coef(water_feols_2)[1]`gage + `coef(water_feols_2)[2]`ln(discharge) + `coef(water_feols_2)[3]`spring + $\alpha_1 + $\lambda_t + u_{it}
+```{r water_feols_2_table}
+water_feols_2_table
+```
 
-*Fall Equation*
-log(total_se) = `coef(water_feols_2)[1]`gage + `coef(water_feols_2)[2]`ln(discharge) + `coef(water_feols_2)[3]`spring + $\alpha_1 + $\lambda_t + u_{it}
+This model explained 97.3% of the variation in the data, with an adjusted-within R2 of 13.4%. A change in gage height [ft] was associated with a 0.020% change in selenium concentration, and a 1% change in discharge [ft^3^/s] was associated with a 0.212% change in selenium concentration. The polarity of these coefficients was expected, as usually increased water flow is associated with increased selenium concentration in this watershed (Ministry of Environment and Parks, 2026). However, it was observed that there was a negative association with the dummy variable of season during Spring, which is contrary to the conditions in the watershed (discharge and gage are typically higher in the spring).
 
 The residuals were evaluated in a residuals versus fitted plot **(Figure res_vs_fit_2)**. There are two obvious clusters of residuals which is likely due to **what**. Nonetheless, the data are evenly distributed across the zero line suggesting homoskedasticity.
 
@@ -1583,13 +1558,7 @@ The residuals were evaluated in a residuals versus fitted plot **(Figure res_vs_
 res_vs_fit_2
 ```
 
-The residuals ranged from merely `rmin(water_se_2$water_feols_2.re)` to `r max(water_se_2$water_feols_2.res)`. Based on this figure, there is not a clear indication that interactions or quadratics were omitted from the model. However, it is likely that an explanatory variable or fixed effect was omitted. 
-
-A Shapiro Wilk test of the model residuals reveals that they are not likely normally distributed (W = `round(shapiro.test(resid(water_feols_2))$statistic, 3)`, p-value = `signif(shapiro.test(resid(water_feols_2))$p.value, 3)`).
-
-### Gage, Discharge, and Temperature Model
-
-write up a small section here.
+The residuals ranged from merely `rmin(water_se_2$water_feols_2.re)` to `r max(water_se_2$water_feols_2.res)`. Based on this figure, there is not a clear indication that interactions or quadratics were omitted from the model. However, it is likely that an explanatory variable or fixed effect was omitted. Overall, this model performed relatively well considering significant sample size and explanatory variable changes. 
 
 ### Limitations and Considerations
 
@@ -1613,6 +1582,11 @@ Discussion section to merge our two sections, I kinda hate this section title so
 # Conclusions and Future Work
 
 I put some future work in my section so idk if we should move it here or just leave it in the other section
+
+# References
+
+Ministry of Environment and Parks. (2026). Selenium Conditions in the Canadian  Portion of Koocanusa Reservoir  2015-2025.
+
 
 
 
