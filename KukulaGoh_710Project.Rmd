@@ -1454,7 +1454,7 @@ Each sampling site was linked to a USGS gage station by the dataset authors, how
 
 ## Explanatory Variables
 
-Water quality parameters were acquired from USGS gage stations and were used in the analysis as explanatory variables. Nine parameteres were queried for:
+Water quality parameters were acquired from USGS gage stations and were used in the analysis as explanatory variables. Nine parameters were queried for:
 
 * Discharge [ft^3^/s] (00060)
 * Gage height [ft] (00065)
@@ -1478,7 +1478,7 @@ se_speciation_watershed_seasonal
  
 Initially, it was questioned if individual Se species could be predicted using the above water quality parameters, however, it became clear that there was insufficient data to support this analysis. In fact, `r round((count(water_processed %>% filter(str_detect(qualifiers, "U")))/nrow(water_processed))*100, 2)`% of the dataset indicated the result was below the method detection limit. This indicates that data may be unreliable, so conservatively, data were assigned the method detection limit. Instead of an individual analysis on data, dissolved species were summed to create a total dissolved selenium concentration, which was used in subsequent analysis.
 
-As stated previously, there are a total of six years of data collected. Data are most abundant in 2021, 2022, and 2023, however, there was insufficient data to model on a year-by-year basis. Instead, samples were grouped and modelled by season. Samples collected in March, April, and May were categorized as "Spring" and those collected in August, September, and October were categorized as "Fall". Some samples were collected in the Winter, however, for simplicity these observations were excluded. It is expected that selenium concentrations would vary by season due to climactic events such as snowmelt runoff. No statistic analysis was performed to assess if speciations varied by season or in the same season across years, however, this was visually assessed **(Figure se_speciation_by_site_plot)**. 
+As stated previously, there are a total of six years of data collected. Data are most abundant in 2021, 2022, and 2023, however, there was insufficient data to model on a year-by-year basis. Instead, samples were grouped and modeled by season. Samples collected in March, April, and May were categorized as "Spring" and those collected in August, September, and October were categorized as "Fall". Some samples were collected in the Winter, however, for simplicity these observations were excluded. It is expected that selenium concentrations would vary by season due to climactic events such as snowmelt runoff. No statistic analysis was performed to assess if speciations varied by season or in the same season across years, however, this was visually assessed **(Figure se_speciation_by_site_plot)**. 
 
 ```{r se_speciation_by_site_plot}
 se_speciation_by_site_plot
@@ -1587,6 +1587,36 @@ Future research should attempt to
 
 # Tissue partitioning Repeated-measures ANOVA
 
+## Data Wrangling 
+how data was organized
+## Descriptive Statistics
+summary stats table and brief overview 
+distribution plots and justification for log transform. 
+## Repeated Measures ANOVA
+print model results + GG correction results (combined table)
+justification for method selection. explanatory and response variables. null and alt hypotheses. model construction (any fixed effects etc...?)
+post hoc tests
+## Assumptions Testing and Diagnostics
+### Normality
+Normality was assessed using Q–Q plots of ln-transformed Se concentrations, model residuals, and within-fish tissue differences, supplemented by Shapiro–Wilk tests. Tissue-specific distributions and model residuals showed tail departures. Paired differences were approximately linear over most of their distributions, although isolated tail observations remained. Shapiro–Wilk tests indicated departure from normality for muscle–egg differences (W = .950, p = .025), but not liver–egg (W = .984, p = .683) or muscle–liver differences (W = .984, p = .672).
+### Sphericity
+What is sphericity in a RM model (refer to why homoscedasticity is not used )
+Initial model fails sphericity test but is corrected for by Greenhouse-Geisser correction (refer corrected results) and justify use of GG correction
+### Multicolinearity
+No multicolinearity because we only have one categorical predictor
+### Independence
+Inheerently not independent due to within-subject design, but model deals with it by isolating within-subject changes across conditions from individual baselines. Still need to check for independence between subjects, as this can be violated by site/season. 
+## Sensitivity Check - Outliers
+identify outliers (table)
+eplain rationale for sensitivity check without outliers
+report results referring to relevant tables
+The tissue effect remained statistically significant after excluding six fish flagged by the within-tissue outlier screen (full dataset: GG-corrected F(1.58, 83.72) = 1402.63, p < .001; sensitivity dataset: F(1.68, 78.94) = 1569.81, p < .001). Pairwise estimates changed little, and the ordering Liver > Egg > Muscle was unchanged. Generalized η² increased from .774 to .919, indicating that the omnibus effect-size estimate was more sensitive to exclusion than the estimated pairwise differences. The full dataset was retained for the primary analysis.
+
+## Sensitivity Check - Friedman
+why use friedman? brief interpretation of results
+## Limitations and Considerations
+lab/tissue confounding, and possible non-independence among fish from the same site or season
+considerations for future modelling and research: other studies have use LMMs and non-parametric tests, could consider using that in the future. etc 
 
 # Using Dissolved Concentrations to Inform Biological Exposures
 
