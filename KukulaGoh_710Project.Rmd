@@ -1405,9 +1405,16 @@ glance(water_feols_3) %>%
 
 # Introduction
 
+## Study area
 Extensive open-pit coal mining in the Elk River watershed of the southeastern Kootenay district of British Columbia, Canada has led to historically high concentrations of mining-related pollutants. Elk Valley coal mines have been in operation for over 120 years and comprise 85% of Canada’s steelmaking coal (Government of British Columbia, 2024). There are currently four active mines, two non-producing mines, and three currently proposed mines in the Elk River watershed. The Elk and Kootenai/y rivers originate in the Canadian Rockies and flow into the Koocanusa Reservoir that spans the Canadian-US border before continuing to flow through Ktunaxa lands and the states of Montana and Idaho before returning to British Columbia, where it empties into the Columbia River (Map 1: Kootenai River & Watershed (Mohr and Archey, 2024). There is evidence that the mining in the region is contaminating downstream rivers in the US, raising an interesting international question of who is responsible for reclamation and cleanup (Storb et al., 2023).	
 
-International Kootenay Lake Board of Control, USGS, British Columbia Association of First Nations, Confederated Salish and Kootenai Tribes, Kootenai Tribe of Idaho. In this study, we will be using a dataset developed by the USGS between 2018 and 2023 that evaluates selenium (Se) in water, sediment, periphyton, benthic invertebrates, and fish tissues from the Kootenai River in Montana and Idaho (Murray et al., 2025). This study included three semi-annual sampling events (Fall 2020, Spring 2021, and Fall 2021) with limited water quality data from September 2018 to 2023. Water and sediment chemistry data include a range of selenium species concentrations at four sites. These data will be matched with USGS gauge data on temperature, pH, and other water quality parameters such as dissolved oxygen and salinity when available. The nearest USGS gauge will be matched with each study site. Biological data were collected to support a food-web scale analysis. Three types of periphyton, 44 types of invertebrates, and five main fish species were analyzed for a combination of whole-body or tissue-specific Se concentrations. Four additional fish species were occasionally sampled. In total, this dataset includes the following sample counts:
+## Selenium Chemistry
+
+## Selenium Toxicity
+Selenium is an essential micronutrient for various taxa including fish, required in most fish diets to maintain normal growth, immune function, and antioxidant defenses. However, the margin between nutritional sufficiency and toxicity is unusually narrow, and dietary toxicity thresholds are easily exceeded in contaminated systems (Lemly, 1997; Hamilton, 2004). Se has become the primary contaminant of concern at many mining- and coal-affected sites because it bioaccumulates at the base of aquatic food webs, so diet, rather than direct uptake from water, is usually the dominant exposure pathway for fish (Hamilton, 2004). Once incorporated into tissues, organoselenium compounds can generate reactive oxygen species, and the resulting oxidative stress is considered a key mechanism of Se toxicity in vertebrates (Janz et al., 2010). Egg-laying vertebrates are the most sensitive taxa because females transfer dietary Se to their developing eggs. The resulting embryo mortality and deformities of the spine, head, fins, and eyes can occur while adult fish appear healthy (Janz et al., 2010; Lemly, 2002). This largely invisible mode of toxicity was demonstrated at Belews Lake, North Carolina, where Se from coal-fired power plant wastewater eliminated 19 of 20 resident fish species through reproductive failure (Lemly, 2002). In the Elk Valley itself, studies of westslope cutthroat trout (Oncorhynchus clarkii lewisi) downstream of coal mines found Se concentrations highest in the liver, followed by eggs and then muscle (Kennedy et al., 2000). Egg concentrations in some females were high enough to cause fertilization failure and larval mortality (Rudolph et al., 2008), although the two studies reached different conclusions about how sensitive this population is. Because reproductive effects are mediated through the egg, regulatory frameworks have moved toward tissue-based criteria, in which egg or ovary concentrations take precedence over muscle, whole-body, or water values (Hamilton, 2004; USEPA, 2016).
+
+## Data
+In this study, we will be using a dataset developed by the USGS between 2018 and 2023 that evaluates selenium (Se) in water, sediment, periphyton, benthic invertebrates, and fish tissues from the Kootenai River in Montana and Idaho (Murray et al., 2025). This study included three semi-annual sampling events (Fall 2020, Spring 2021, and Fall 2021) with limited water quality data from September 2018 to 2023. Water and sediment chemistry data include a range of selenium species concentrations at four sites. These data will be matched with USGS gauge data on temperature, pH, and other water quality parameters such as dissolved oxygen and salinity when available. The nearest USGS gauge will be matched with each study site. Biological data were collected to support a food-web scale analysis. Three types of periphyton, 44 types of invertebrates, and five main fish species were analyzed for a combination of whole-body or tissue-specific Se concentrations. Four additional fish species were occasionally sampled. In total, this dataset includes the following sample counts:
 
 * 292 water sample results from 83 water samples
 * 27 sediment results
@@ -1418,17 +1425,19 @@ International Kootenay Lake Board of Control, USGS, British Columbia Association
 
 # Research Questions and Hypotheses
 
-This study is loosely based on an ecological risk assessment, where exposure and accumulation scenarios will be modeled. Two research questions were evaluated.
+Risk is defined as a function of both exposure and effect profiles. This study is loosely based on an ecological risk assessment, where two specific exposure and bio-accumulation scenarios will be modeled. Two research questions were evaluated.
 
 * Question 1: Can dissolved Se concentration be predicted by water quality parameters?
 
-Based on aquatic chemistry principles, it was hypothesized that water quality parameters such as discharge and pH could be used to model selenium concentrations in the Kootenaii River.
+Based on aquatic chemistry principles, it was hypothesized that water quality parameters such as discharge and pH could be used to predict selenium concentrations in the Kootenai River.
 
-* Question 2:
+* Question 2: Does Se concentration differ between tissue types in Mountain Whitefish (MWF)?
+
+It is hypothesized that tissue partitioning will differ between tissue types as Se and its various speciations (especially organoselenium compounds such as selenomethionine, and methylated selenium forms) (Bruyn et al., 2025). Additionally, we hypothesize that Se concentrations will differ among tissues in the order liver > ovary/egg > muscle. The liver is the primary site of Se metabolism, selenoprotein synthesis, and vitellogenin production, through which Se is transferred to developing oocytes (Janz et al., 2010). This ordering has been observed in westslope cutthroat trout downstream of Elk Valley coal mines (Kennedy et al., 2000) and was reported for Mountain Whitefish and rainbow trout in the Kootenai River (Mebane et al., 2025). 
 
 # Selenium Bioavailability 
 
-
+wasn't sure how to order the intro to tox and chem etc but i integrated into the intro above so lmk if you wanna change (or you can also move it yourself if u want)
 
 
 # Dissolved Selenium Linear Model
@@ -1562,7 +1571,7 @@ The residuals ranged from merely `rmin(water_se_2$water_feols_2.re)` to `r max(w
 
 ### Limitations and Considerations
 
-There are several key limitations of this study design:
+There are several key limitations of this study and model design:
 
 * Total dissolved Se species were summed across a watershed, despite evidence that concentrations across the study reach were not consistent. This means that the model may not be as successfully applied to other sites that may deviate from the concentrations measured at the study sites.
 * Total concentrations were applied across a range of years even in cases where maximums or averages were different. This approach was necessary to achieve a sufficient sample size but disregards the fact that water quality is highly variable across years.
@@ -1575,6 +1584,10 @@ Future research should attempt to
 * Statistically assess differences in total dissolved Se and indidivual species concentrations across years
 * Consider the modelling of only bioavailable Se species to better inform exposure assessments
 
+
+# Tissue partitioning Repeated-measures ANOVA
+
+
 # Using Dissolved Concentrations to Inform Biological Exposures
 
 Discussion section to merge our two sections, I kinda hate this section title so we can change it
@@ -1585,8 +1598,25 @@ I put some future work in my section so idk if we should move it here or just le
 
 # References
 
+Hamilton S. J. (2004). Review of selenium toxicity in the aquatic food chain. The Science of the total environment, 326(1-3), 1–31. https://doi.org/10.1016/j.scitotenv.2004.01.019
+
+Janz, David & DeForest, David & Brooks, Marjorie & Chapman, Peter & Gilron, Guy & Hoff, Dale & Hopkins, William & McIntyre, Dennis & Mebane, Christopher & Palace, Vincent & Skorupa, Joseph & Wayland, Mark. (2010). Selenium Toxicity to Aquatic Organisms. 10.1201/EBK1439826775. 
+
+Kennedy, C. J., McDonald, L. E., Loveridge, R., & Strosher, M. M. (2000). The effect of bioaccumulated selenium on mortalities and deformities in the eggs, larvae, and fry of a wild population of cutthroat trout (Oncorhynchus clarki lewisi). Archives of environmental contamination and toxicology, 39(1), 46–52. https://doi.org/10.1007/s002440010078 
+
+Lemly A. D. (1997). A teratogenic deformity index for evaluating impacts of selenium on fish populations. Ecotoxicology and environmental safety, 37(3), 259–266. https://doi.org/10.1006/eesa.1997.1554 
+
+Lemly A. D. (2002). Symptoms and implications of selenium toxicity in fish: the Belews Lake case example. Aquatic toxicology (Amsterdam, Netherlands), 57(1-2), 39–49. https://doi.org/10.1016/s0166-445x(01)00264-8
+
+Mebane, C.A., Stewart, A.R., Murray, E., Short, T., Kocen, V., & Zinsser, L.M. (2025). Bioaccumulation and trophic transfer of selenium in a large oligotrophic river. Environmental Toxicology and Chemistry, 44(10), 2864–2888. https://doi.org/10.1093/etojnl/vgaf149 
+
 Ministry of Environment and Parks. (2026). Selenium Conditions in the Canadian  Portion of Koocanusa Reservoir  2015-2025.
 
+Sumana, S. L., Chen, H., Shui, Y., Zhang, C., Yu, F., Zhu, J., & Su, S. (2023). Effect of Dietary Selenium on the Growth and Immune Systems of Fish. Animals : an open access journal from MDPI, 13(18), 2978. https://doi.org/10.3390/ani13182978
+
+Rudolph, B. L., Andreller, I., & Kennedy, C. J. (2008). Reproductive success, early life stage development, and survival of westslope cutthroat trout (Oncorhynchus clarki lewisi) exposed to elevated selenium in an area of active coal mining. Environmental science & technology, 42(8), 3109–3114. https://doi.org/10.1021/es072034d 
+
+USEPA (2016). Aquatic Life Ambient Water Quality Criterion for Selenium – Freshwater 2016. EPA 822-R-16-006.
 
 
 
