@@ -1403,17 +1403,17 @@ glance(water_feols_3) %>%
 
 ***REPORT SECTION***
 
-# Introduction
+# 1. Introduction
 
-## Study area
+## 1a. Study area
 Extensive open-pit coal mining in the Elk River watershed of the southeastern Kootenay district of British Columbia, Canada has led to historically high concentrations of mining-related pollutants. Elk Valley coal mines have been in operation for over 120 years and comprise 85% of Canada’s steelmaking coal (Government of British Columbia, 2024). There are currently four active mines, two non-producing mines, and three currently proposed mines in the Elk River watershed. The Elk and Kootenai/y rivers originate in the Canadian Rockies and flow into the Koocanusa Reservoir that spans the Canadian-US border before continuing to flow through Ktunaxa lands and the states of Montana and Idaho before returning to British Columbia, where it empties into the Columbia River (Map 1: Kootenai River & Watershed (Mohr and Archey, 2024). There is evidence that the mining in the region is contaminating downstream rivers in the US, raising an interesting international question of who is responsible for reclamation and cleanup (Storb et al., 2023).	
 
-## Selenium Chemistry
+## 1b. Selenium Chemistry
 
-## Selenium Toxicity
+## 1c. Selenium Toxicity
 Selenium is an essential micronutrient for various taxa including fish, required in most fish diets to maintain normal growth, immune function, and antioxidant defenses. However, the margin between nutritional sufficiency and toxicity is unusually narrow, and dietary toxicity thresholds are easily exceeded in contaminated systems (Lemly, 1997; Hamilton, 2004). Se has become the primary contaminant of concern at many mining- and coal-affected sites because it bioaccumulates at the base of aquatic food webs, so diet, rather than direct uptake from water, is usually the dominant exposure pathway for fish (Hamilton, 2004). Once incorporated into tissues, organoselenium compounds can generate reactive oxygen species, and the resulting oxidative stress is considered a key mechanism of Se toxicity in vertebrates (Janz et al., 2010). Egg-laying vertebrates are the most sensitive taxa because females transfer dietary Se to their developing eggs. The resulting embryo mortality and deformities of the spine, head, fins, and eyes can occur while adult fish appear healthy (Janz et al., 2010; Lemly, 2002). This largely invisible mode of toxicity was demonstrated at Belews Lake, North Carolina, where Se from coal-fired power plant wastewater eliminated 19 of 20 resident fish species through reproductive failure (Lemly, 2002). In the Elk Valley itself, studies of westslope cutthroat trout (Oncorhynchus clarkii lewisi) downstream of coal mines found Se concentrations highest in the liver, followed by eggs and then muscle (Kennedy et al., 2000). Egg concentrations in some females were high enough to cause fertilization failure and larval mortality (Rudolph et al., 2008), although the two studies reached different conclusions about how sensitive this population is. Because reproductive effects are mediated through the egg, regulatory frameworks have moved toward tissue-based criteria, in which egg or ovary concentrations take precedence over muscle, whole-body, or water values (Hamilton, 2004; USEPA, 2016).
 
-## Data
+## 1d.Data
 In this study, we will be using a dataset developed by the USGS between 2018 and 2023 that evaluates selenium (Se) in water, sediment, periphyton, benthic invertebrates, and fish tissues from the Kootenai River in Montana and Idaho (Murray et al., 2025). This study included three semi-annual sampling events (Fall 2020, Spring 2021, and Fall 2021) with limited water quality data from September 2018 to 2023. Water and sediment chemistry data include a range of selenium species concentrations at four sites. These data will be matched with USGS gauge data on temperature, pH, and other water quality parameters such as dissolved oxygen and salinity when available. The nearest USGS gauge will be matched with each study site. Biological data were collected to support a food-web scale analysis. Three types of periphyton, 44 types of invertebrates, and five main fish species were analyzed for a combination of whole-body or tissue-specific Se concentrations. Four additional fish species were occasionally sampled. In total, this dataset includes the following sample counts:
 
 * 292 water sample results from 83 water samples
@@ -1423,7 +1423,7 @@ In this study, we will be using a dataset developed by the USGS between 2018 and
 * 1,448 fish tissue results from 524 individual fish
 
 
-# Research Questions and Hypotheses
+# 2.Research Questions and Hypotheses
 
 Risk is defined as a function of both exposure and effect profiles. This study is loosely based on an ecological risk assessment, where two specific exposure and bio-accumulation scenarios will be modeled. Two research questions were evaluated.
 
@@ -1440,9 +1440,9 @@ It is hypothesized that tissue partitioning will differ between tissue types as 
 wasn't sure how to order the intro to tox and chem etc but i integrated into the intro above so lmk if you wanna change (or you can also move it yourself if u want)
 
 
-# Dissolved Selenium Linear Model
+# 3. Dissolved Selenium Linear Model
 
-## Dataset
+## 3.1 Dataset
 
 A multiple linear regression was developed to answer the question of can dissolved Se concentration be predicted by water quality parameters? Data on Se speciation in a section of the Kootenai River in Montana and Idaho was acquired via a USGS dataset. Water quality parameters were scrubbed from relevant USGS gage stations. In total, the dataset had 261 observations across nine study (sampling) sites **(Table water_processed_stats_table)**. Six years (2018 to 2023) of data are available, mostly in the Spring and Fall.
 
@@ -1452,7 +1452,7 @@ water_processed_stats_table
 
 Each sampling site was linked to a USGS gage station by the dataset authors, however, it was found that three of the matched USGS sites did not have data, thus they were replaced by the next closest USGS gage station that had data using the USGS gage station nearby mapping function (https://waterdata.usgs.gov/explore/). The sites that were replaced were USGS-12307750 with USGS-12309500, USGS-12303500 with USGS-12304500, and USGS-12301919 with USGS-12301933. In total, seven unique USGS gage stations were utilized in this study.
 
-## Explanatory Variables
+## 3.2 Explanatory Variables
 
 Water quality parameters were acquired from USGS gage stations and were used in the analysis as explanatory variables. Nine parameters were queried for:
 
@@ -1468,7 +1468,7 @@ Water quality parameters were acquired from USGS gage stations and were used in 
 
 These variables were hypothesized to explain Se concentrations in surface waters. **Add more information on why these were selected**
 
-## Selenium Speciation and Concentrations
+## 3.3 Selenium Speciation and Concentrations
 
 Seven dissolved Se species were available in the dataset **(Table se_speciation_watershed_seasonal)**. **Add more information on what these species are and which are the most important** These species were present with varying frequencies. Importantly, sediment-associated Se was also available in the dataset but was excluded from this analysis as key explanatory variables such as dissolved organic matter concentration, sediment type, and sediment depth could not be reasonably acquired for this anaysis.
 
@@ -1494,7 +1494,7 @@ total_se_all_years_plot
 
 Again, the Spring 2021 season appears to be an outlier, where Lake Koocanusa at forebay (near Libby, MT) contributes the most total dissolved Se to the system. This site is located directly behind the Libby Dam.  
 
-## Final Model Dataset
+## 3.4 Final Model Dataset
 
 The final dataset contains 63 total observations, grouped by season **(Table water_see_summ_table)**. 
 
@@ -1504,7 +1504,7 @@ water_see_summ_table
 
 The average Se concentration was higher in the fall than the spring (1.08 $\mu g/L compared to 0.80 $\mu g/L). Interestingly, the spring dataset appears to be heavily skewed to the left as evidenced by the median being only 0.07 $\mu g/L, suggesting that there may be some outliers that are skewing the mean to be higher. This is supported by a maximum in the spring that is nearly twice as high as in the fall.
 
-## Linear Models
+## 3.5 Linear Models
 
 To model total selenium concentrations as a function of water quality parameters, a fixed effect linear model was applied. This model controls for all variables, whether they are observed or not, as long as they are consistent within a larger category (https://theeffectbook.net/ch-FixedEffects.html). Such a model was necessary for this application as variables were merged across years and sites as previously described. These fixed effects were each evaluated before a final model was designated.
 
@@ -1523,7 +1523,7 @@ wq_scatter_matrix_spring
 wq_scatter_matrix_fall
 ```
 
-### Gage and Dischange Model
+### 3.6 Gage and Dischange Model
 
 Together, discharge and gage data are available for 55 observations, comprised of 25 from the Spring and 30 from the Fall. It was anticipated that these two explanatory variables would be an improved model, thus both fixed effect and log transformations were assessed in more detail to develop the model.
 
@@ -1569,7 +1569,7 @@ res_vs_fit_2
 
 The residuals ranged from merely `rmin(water_se_2$water_feols_2.re)` to `r max(water_se_2$water_feols_2.res)`. Based on this figure, there is not a clear indication that interactions or quadratics were omitted from the model. However, it is likely that an explanatory variable or fixed effect was omitted. Overall, this model performed relatively well considering significant sample size and explanatory variable changes. 
 
-### Limitations and Considerations
+### 3.7 Limitations and Considerations
 
 There are several key limitations of this study and model design:
 
@@ -1585,46 +1585,49 @@ Future research should attempt to
 * Consider the modelling of only bioavailable Se species to better inform exposure assessments
 
 
-# Tissue partitioning Repeated-measures ANOVA
+# 4. Tissue partitioning Repeated-measures ANOVA
 
-## Data Wrangling 
+## 4.1 Data Wrangling 
 how data was organized
-## Descriptive Statistics
+## 4.2 Descriptive Statistics
 summary stats table and brief overview 
 distribution plots and justification for log transform. 
-## Repeated Measures ANOVA
+## 4.3 Repeated Measures ANOVA
 print model results + GG correction results (combined table)
 justification for method selection. explanatory and response variables. null and alt hypotheses. model construction (any fixed effects etc...?)
 post hoc tests
-## Assumptions Testing and Diagnostics
-### Normality
+## 4.4 Assumptions Testing and Diagnostics
+### 4.4.1 Normality
 Normality was assessed using Q–Q plots of ln-transformed Se concentrations, model residuals, and within-fish tissue differences, supplemented by Shapiro–Wilk tests. Tissue-specific distributions and model residuals showed tail departures. Paired differences were approximately linear over most of their distributions, although isolated tail observations remained. Shapiro–Wilk tests indicated departure from normality for muscle–egg differences (W = .950, p = .025), but not liver–egg (W = .984, p = .683) or muscle–liver differences (W = .984, p = .672).
-### Sphericity
+
+### 4.4.2 Sphericity
 What is sphericity in a RM model (refer to why homoscedasticity is not used )
 Initial model fails sphericity test but is corrected for by Greenhouse-Geisser correction (refer corrected results) and justify use of GG correction
-### Multicolinearity
+
+### 4.4.3 Multicolinearity
 No multicolinearity because we only have one categorical predictor
 ### Independence
 Inheerently not independent due to within-subject design, but model deals with it by isolating within-subject changes across conditions from individual baselines. Still need to check for independence between subjects, as this can be violated by site/season. 
-## Sensitivity Check - Outliers
+## 4.5 Sensitivity Check - Outliers
 identify outliers (table)
 eplain rationale for sensitivity check without outliers
 report results referring to relevant tables
 The tissue effect remained statistically significant after excluding six fish flagged by the within-tissue outlier screen (full dataset: GG-corrected F(1.58, 83.72) = 1402.63, p < .001; sensitivity dataset: F(1.68, 78.94) = 1569.81, p < .001). Pairwise estimates changed little, and the ordering Liver > Egg > Muscle was unchanged. Generalized η² increased from .774 to .919, indicating that the omnibus effect-size estimate was more sensitive to exclusion than the estimated pairwise differences. The full dataset was retained for the primary analysis.
 
-## Sensitivity Check - Friedman
-why use friedman? brief interpretation of results
-## Limitations and Considerations
+## 4.6 Sensitivity Check - Friedman
+why use Friedman? brief interpretation of results
+
+## 4.7 Limitations and Considerations
 lab/tissue confounding, and possible non-independence among fish from the same site or season
 considerations for future modelling and research: other studies have use LMMs and non-parametric tests, could consider using that in the future. etc 
 
-# Using Dissolved Concentrations to Inform Biological Exposures
+# 5. Using Dissolved Concentrations to Inform Biological Exposures
 
-Discussion section to merge our two sections, I kinda hate this section title so we can change it
+Discussion section to merge our two sections, I kinda hate this section title so we can change it - lowkey what if we just call it discussion
 
 # Conclusions and Future Work
 
-I put some future work in my section so idk if we should move it here or just leave it in the other section
+I put some future work in my section so idk if we should move it here or just leave it in the other section - i think we can broadly summarise, even if it means restating (maybe highlighting the broader research/data availability needs and not including the statistical analysis recommendations here?)
 
 # References
 
