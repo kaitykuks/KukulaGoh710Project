@@ -26,6 +26,7 @@ library(car)
 library(ggrepel)
 library(fixest)
 library(modelsummary)
+library(patchwork)
 
 ```
 
@@ -228,15 +229,36 @@ log_tissue_summ_table <- log_tissue_summ_table |>
 log_tissue_summ_table
 
 ## Plots
+tissue_cols <- c(Muscle = "indianred1", Liver = "seagreen3", Egg = "skyblue1")
 # Raw distribution by tissue, with within-fish pairing shown
 tissue_raw_box <- ggplot(tissue_df, aes(tissue, se)) +
   geom_line(aes(group = fish_id), colour = "grey70", alpha = .5) + #lines for paired fish samples
-  geom_boxplot(width = .4, outlier.shape = NA, alpha = .6) +
-  geom_jitter(width = .06, alpha = .6) +
+  geom_boxplot(aes(fill = tissue), width = .4, outlier.shape = NA, alpha = .6) +
+  geom_jitter(aes(colour = tissue), width = .06, alpha = .6) +
+  scale_fill_manual(values = tissue_cols, guide = "none") +
+  scale_colour_manual(values = tissue_cols, guide = "none") +
   labs(x = "Tissue type", y = "Se concentration (mg/kg)",
-       title = "Se in Mountain Whitefish tissues (paired by fish)") 
+       title = "Se (raw scale)")
+
 
 tissue_raw_box
+
+tissue_log_box <- ggplot(tissue_df, aes(tissue, log_se)) +
+  geom_line(aes(group = fish_id), colour = "grey70", alpha = .5) + #lines for paired fish samples
+  geom_boxplot(aes(fill = tissue), width = .4, outlier.shape = NA, alpha = .6) +
+  geom_jitter(aes(colour = tissue), width = .06, alpha = .6) +
+  scale_fill_manual(values = tissue_cols, guide = "none") +
+  scale_colour_manual(values = tissue_cols, guide = "none") +
+  labs(x = "Tissue type", y = "ln Se concentration (ln mg/kg)",
+       title = "ln Se (log scale)")
+
+tissue_log_box
+
+tissue_box_panel <- tissue_raw_box + tissue_log_box +
+  plot_annotation(title = "Se in Mountain Whitefish tissues (paired by fish)",
+                  tag_levels = "A")
+
+tissue_box_panel
 
 tissue_raw_violin <- ggplot(tissue_df, aes(x = factor(tissue), y = se)) +
   geom_violin() +
@@ -265,13 +287,16 @@ tissue_log_violin
 tissue_comp_hist <- tissue_df |>
   pivot_longer(c(se, log_se), names_to = "scale", values_to = "val") |>
   mutate(scale = dplyr::recode(scale, se = "Se (mg/kg)", log_se = "ln Se (ln mg/kg)")) |>
-  ggplot(aes(val)) +
+  ggplot(aes(val, fill = tissue)) +
   geom_histogram(bins = 15, colour = "white") +
+  scale_fill_manual(values = c(Muscle = "indianred1", Liver = "seagreen3", Egg = "skyblue1"),
+                    guide = "none") +
   facet_grid(tissue ~ scale, scales = "free") +
   labs(x = "Value", y = "Count", title = "Distribution of Se before and after log transform") +
   theme_bw()
 
 tissue_comp_hist
+
 
 # INLINE: Descriptive summaries (numeric)
 raw_summ <- tissue_df |> group_by(tissue) |> summ_fun()
@@ -1910,10 +1935,10 @@ tissue_summ_table
 log_tissue_summ_table
 ```
 
-Liver had the highest median concentration (`r round(raw_summ$median[raw_summ$tissue == "Liver"], 1)` mg/kg dw), followed by egg (`r round(raw_summ$median[raw_summ$tissue == "Egg"], 1)` mg/kg dw) and muscle (`r round(raw_summ$median[raw_summ$tissue == "Muscle"], 1)` mg/kg dw). The paired lines in Figure 4.1 also show that fish with high Se in one tissue tend to have high Se in the others. Much of the variation is therefore among fish rather than among tissues, which motivates a within-subject design.
+Liver had the highest median concentration (`r round(raw_summ$median[raw_summ$tissue == "Liver"], 1)` mg/kg dw), followed by egg (`r round(raw_summ$median[raw_summ$tissue == "Egg"], 1)` mg/kg dw) and muscle (`r round(raw_summ$median[raw_summ$tissue == "Muscle"], 1)` mg/kg dw) (Fig. 1a). Figure 1b, whcih shows the log scale which indicates the same order of median concentration. The paired lines in Figure 4.1 also show that fish with high Se in one tissue tend to have high Se in the others. Much of the variation is therefore among fish rather than among tissues, which motivates a within-subject design.
 
-```{r Figure 4.1, echo = FALSE, fig.width = 6, fig.height = 4, fig.align = "center", fig.cap = "Figure 4.1. Se concentration (mg/kg dw) in muscle, liver and egg of Mountain Whitefish. Grey lines join tissues from the same fish."}
-tissue_raw_box
+```{r Figure 4.1, echo = FALSE, fig.width = 6, fig.height = 4, fig.align = "center", fig.cap = "Figure 4.1. (A) Se concentration (mg/kg dw) and (B) ln Se concentration (ln mg/kg dw)  in muscle, liver and egg of Mountain Whitefish. Grey lines join tissues from the same fish."}
+tissue_box_panel
 ```
 
 On the raw scale, each tissue was right-skewed (skewness `r round(min(raw_summ$skewness), 2)` to `r round(max(raw_summ$skewness), 2)`), and spread increased with the mean (Figure 4.2). We therefore analysed ln-transformed Se. Beyond improving distributional shape, the log scale suits concentration data, where differences are multiplicative. A difference in ln Se between two tissues back-transforms to a ratio of geometric means (e.g., "liver Se is *x* times muscle Se"), which is more interpretable than an arithmetic difference when variance scales with the mean.
