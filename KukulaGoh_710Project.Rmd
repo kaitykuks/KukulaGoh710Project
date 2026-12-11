@@ -2081,7 +2081,8 @@ considerations for future modelling and research: other studies have use LMMs an
 Discussion section to merge our two sections, I kinda hate this section title so we can change it - lowkey what if we just call it discussion
 
 A full ecological risk assessment would go far beyond the two questions we have addressed in this study. For example, effects assessments would ideally cover a range of all relevant taxa, including how Selenium may be transferred between trophic levels. **smth chem?**
-# Conclusions and Future Work
+
+# 6. Conclusions and Future Work
 
 I put some future work in my section so idk if we should move it here or just leave it in the other section - i think we can broadly summarise, even if it means restating (maybe highlighting the broader research/data availability needs and not including the statistical analysis recommendations here?)
 
