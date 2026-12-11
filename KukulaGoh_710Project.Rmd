@@ -8,6 +8,7 @@ output:
   pdf_document: default
 editor_options:
   chunk_output_type: console
+fontsize: 12pt
 ---
 
 ```{r libraries, message = FALSE, include = FALSE}
