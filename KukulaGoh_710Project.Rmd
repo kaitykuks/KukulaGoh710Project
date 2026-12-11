@@ -36,7 +36,7 @@ library(glmmTMB)
 
 ```
 
-```{r}
+```{r, echo = FALSE}
 rm(list=ls())
 ```
 
@@ -959,11 +959,6 @@ pairs(emmeans(m_int, ~ trophic_level | sample_matrix), type = "response")
 
 ```
 
-
-# Water Work Space
-
-## Datasets
-
 ```{r Processing of the Study Dataset, include = FALSE}
 
 # Importing raw datasets
@@ -1225,8 +1220,6 @@ water_se <- read.csv("~/KukulaGoh710Project/Data/Processed/water_dataset_process
 
 ```
 
-## Exploration, Visualization, and Data Summaries
-
 ```{r Processed Data Summary, include = FALSE}
 
 # Summary stats of processed data
@@ -1343,8 +1336,7 @@ se_speciation_watershed_seasonal <- water_processed %>%
 
 # Summed dissolved Se speciation in water samples in the Kootenai River watershed and percentage of total dissolved Se concentration in 2021
 se_speciation_by_site <- water_processed %>% 
-  filter(#year(date) == "2021",
-         analyte != "Se(part)") %>% 
+  filter(analyte != "Se(part)") %>% 
   mutate(year = year(date),
          month = month(date),
          season = case_when(month %in% c(3,4,5) ~ "Spring",
@@ -1367,48 +1359,6 @@ se_speciation_by_site_plot <- ggplot(se_speciation_by_site,
 se_speciation_by_site_plot
 
 ```
-
-```{r Final Dataset Summary Statistics, include = FALSE}
-
-water_see_summ_table <- water_se %>% 
-  group_by(season) %>% 
-  summarise(n = length(total_se),
-            minimum = min(total_se),
-            q25 = quantile(total_se, probs = 0.25),
-            mean = round(mean(total_se), 4),
-            median = median(total_se),
-            q75 = quantile(total_se, probs = 0.75),
-            maximum = max(total_se)) %>%
-  mutate(across(where(is.numeric), ~ round(.x, 2))) %>% 
-  ungroup() %>% 
-  cbind(variable = c("total_se", "total_se")) %>% 
-  group_by(variable) %>% 
-  
-  gt() %>% 
-  tab_options(table.width = pct(80)) %>% 
-  cols_width(everything() ~ px(50)) %>% 
-  tab_header(
-    title = "Summary Statistics of Explanatory and Response Variables",
-    subtitle = "across the Kootenai River watershed, 2018 - 2023") %>% 
-  cols_label(
-    season = "Season",
-    n = "Observations",
-    minimum = "Minimum",
-    q25 = "25th Quartile", 
-    mean = "Mean",
-    median = "Median",
-    q75 = "75th Quartile",
-    maximum = "Maximum") %>%
-  cols_align(
-    align = "center")
-
-water_see_summ_table
-
-```
-
-## Linear Model
-
-### Linear Model Data
 
 ```{r Data Counts, include = FALSE}
 
@@ -1497,8 +1447,6 @@ wq_scatter_matrix_fall
 
 ```
 
-### Gage
-
 ```{r Gage Model, eval = FALSE, include = FALSE}
 
 # Simple Linear Model: gage only
@@ -1549,8 +1497,6 @@ res_vs_fit_1
 
 ```
 
-### Gage + Discharge
-
 ```{r Gage and Discharge Dataset, include = FALSE}
 
 water_se_2 <- water_se %>% filter(discharge != "NA") %>% 
@@ -1558,6 +1504,71 @@ water_se_2 <- water_se %>% filter(discharge != "NA") %>%
   mutate(log_discharge = log(discharge),
          log_total_se = log(total_se))
 
+water_se_2_summ_table <- water_se_2 %>% 
+  group_by(season) %>% 
+  summarise(n = length(total_se),
+            minimum = min(total_se),
+            q25 = quantile(total_se, probs = 0.25),
+            mean = round(mean(total_se), 4),
+            median = median(total_se),
+            q75 = quantile(total_se, probs = 0.75),
+            maximum = max(total_se),
+            skew = skewness(total_se)) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 2))) %>% 
+  ungroup() %>% 
+  
+  rbind(water_se_2 %>% 
+  
+  group_by(season) %>% 
+  summarise(n = length(discharge),
+            minimum = min(discharge),
+            q25 = quantile(discharge, probs = 0.25),
+            mean = round(mean(discharge), 4),
+            median = median(discharge),
+            q75 = quantile(discharge, probs = 0.75),
+            maximum = max(discharge),
+            skew = skewness(discharge) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 2))) %>% 
+  ungroup()) %>% 
+  
+   rbind(water_se_2 %>% 
+  
+  group_by(season) %>% 
+  summarise(n = length(gage),
+            minimum = min(gage),
+            q25 = quantile(gage, probs = 0.25),
+            mean = round(mean(gage), 4),
+            median = median(gage),
+            q75 = quantile(gage, probs = 0.75),
+            maximum = max(gage),
+            skew = skewness(gage) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 2))) %>% 
+  ungroup()) %>% 
+  
+  cbind(variable = c("total_se", "total_se",
+                     "discharge", "discharge",
+                     "gage", "gage")) %>% 
+  group_by(variable) %>% 
+  
+  gt() %>% 
+  tab_options(table.width = pct(80)) %>% 
+  cols_width(everything() ~ px(50)) %>% 
+  tab_header(
+    title = "Summary Statistics of Explanatory and Response Variables",
+    subtitle = "across the Kootenai River watershed, 2018 - 2023") %>% 
+  cols_label(
+    season = "Season",
+    n = "Observations",
+    minimum = "Minimum",
+    q25 = "25th Quartile", 
+    mean = "Mean",
+    median = "Median",
+    q75 = "75th Quartile",
+    maximum = "Maximum") %>%
+  cols_align(
+    align = "center")
+
+water_se_2_summ_table
 
 ```
 
@@ -1698,13 +1709,7 @@ summary(water_feols_2, vcov = "hetero")
 
 ```
 
-### Gage + Discharge + Temperature
-
-```{r Gage and Discharge and Temperature Assumptions, eval = FALSE, include = FALSE}
-
-```
-
-``` {r Gage, Discharge, and Temperature Model, eval = FALSE, include = FALSE}
+``` {r SCRAPPED Gage, Discharge, and Temperature Model, eval = FALSE, include = FALSE}
 
 # Multiple Linear Model: gage, discharge, and temperature
 water_feols_3 <- feols(total_se ~ gage + log_discharge + temperature + season | year + usgs_site_number, data = water_se, cluster = ~usgs_site_number)
@@ -1720,21 +1725,22 @@ glance(water_feols_3) %>%
 
 ```
 
-
-
-***REPORT SECTION***
-
 # 1. Introduction
 
 ## 1a. Study area
-Extensive open-pit coal mining in the Elk River watershed of the southeastern Kootenay district of British Columbia, Canada has led to historically high concentrations of mining-related pollutants. Elk Valley coal mines have been in operation for over 120 years and comprise 85% of Canada’s steelmaking coal (Government of British Columbia, 2024). There are currently four active mines, two non-producing mines, and three currently proposed mines in the Elk River watershed. The Elk and Kootenai/y rivers originate in the Canadian Rockies and flow into the Koocanusa Reservoir that spans the Canadian-US border before continuing to flow through Ktunaxa lands and the states of Montana and Idaho before returning to British Columbia, where it empties into the Columbia River (Map 1: Kootenai River & Watershed (Mohr and Archey, 2024). There is evidence that the mining in the region is contaminating downstream rivers in the US, raising an interesting international question of who is responsible for reclamation and cleanup (Storb et al., 2023).	
+
+Extensive open-pit coal mining in the Elk River watershed of the southeastern Kootenay district of British Columbia, Canada has led to historically high concentrations of mining-related pollutants. Elk Valley coal mines have been in operation for over 120 years and comprise 85% of Canada’s steelmaking coal (Government of British Columbia, 2024). There are currently four active mines, two non-producing mines, and three currently proposed mines in the Elk River watershed. The Elk and Kootenai/y rivers originate in the Canadian Rockies and flow into the Koocanusa Reservoir that spans the Canadian-US border before continuing to flow through Ktunaxa lands and the states of Montana and Idaho before returning to British Columbia, where it empties into the Columbia River. There is evidence that the mining in the region is contaminating downstream rivers in the US, raising an interesting international question of who is responsible for reclamation and cleanup.	
 
 ## 1b. Selenium Chemistry
 
+
+
 ## 1c. Selenium Toxicity
+
 Selenium is an essential micronutrient for various taxa including fish, required in most fish diets to maintain normal growth, immune function, and antioxidant defenses. However, the margin between nutritional sufficiency and toxicity is unusually narrow, and dietary toxicity thresholds are easily exceeded in contaminated systems (Lemly, 1997; Hamilton, 2004). Se has become the primary contaminant of concern at many mining- and coal-affected sites because it bioaccumulates at the base of aquatic food webs, so diet, rather than direct uptake from water, is usually the dominant exposure pathway for fish (Hamilton, 2004). Once incorporated into tissues, organoselenium compounds can generate reactive oxygen species, and the resulting oxidative stress is considered a key mechanism of Se toxicity in vertebrates (Janz et al., 2010). Egg-laying vertebrates are the most sensitive taxa because females transfer dietary Se to their developing eggs. The resulting embryo mortality and deformities of the spine, head, fins, and eyes can occur while adult fish appear healthy (Janz et al., 2010; Lemly, 2002). This largely invisible mode of toxicity was demonstrated at Belews Lake, North Carolina, where Se from coal-fired power plant wastewater eliminated 19 of 20 resident fish species through reproductive failure (Lemly, 2002). In the Elk Valley itself, studies of westslope cutthroat trout (Oncorhynchus clarkii lewisi) downstream of coal mines found Se concentrations highest in the liver, followed by eggs and then muscle (Kennedy et al., 2000). Egg concentrations in some females were high enough to cause fertilization failure and larval mortality (Rudolph et al., 2008), although the two studies reached different conclusions about how sensitive this population is. Because reproductive effects are mediated through the egg, regulatory frameworks have moved toward tissue-based criteria, in which egg or ovary concentrations take precedence over muscle, whole-body, or water values (Hamilton, 2004; USEPA, 2016).
 
 ## 1d.Data
+
 In this study, we will be using a dataset developed by the USGS between 2018 and 2023 that evaluates selenium (Se) in water, sediment, periphyton, benthic invertebrates, and fish tissues from the Kootenai River in Montana and Idaho (Murray et al., 2025). This study included three semi-annual sampling events (Fall 2020, Spring 2021, and Fall 2021) with limited water quality data from September 2018 to 2023. Water and sediment chemistry data include a range of selenium species concentrations at four sites. These data will be matched with USGS gauge data on temperature, pH, and other water quality parameters such as dissolved oxygen and salinity when available. The nearest USGS gauge will be matched with each study site. Biological data were collected to support a food-web scale analysis. Three types of periphyton, 44 types of invertebrates, and five main fish species were analyzed for a combination of whole-body or tissue-specific Se concentrations. Four additional fish species were occasionally sampled. In total, this dataset includes the following sample counts:
 
 * 292 water sample results from 83 water samples
@@ -1742,7 +1748,6 @@ In this study, we will be using a dataset developed by the USGS between 2018 and
 * 114 periphyton results
 * 343 benthic invertebrate results
 * 1,448 fish tissue results from 524 individual fish
-
 
 # 2.Research Questions and Hypotheses
 
@@ -1760,9 +1765,9 @@ It is hypothesized that tissue partitioning will differ between tissue types as 
 
 ## 3.1 Dataset
 
-A multiple linear regression was developed to answer the question of can dissolved Se concentration be predicted by water quality parameters? Data on Se speciation in a section of the Kootenai River in Montana and Idaho was acquired via a USGS dataset. Water quality parameters were scrubbed from relevant USGS gage stations. In total, the dataset had 261 observations across nine study (sampling) sites **(Table water_processed_stats_table)**. Six years (2018 to 2023) of data are available, mostly in the Spring and Fall.
+A multiple linear regression was developed to answer the question of can dissolved Se concentration be predicted by water quality parameters? Data on Se speciation in a section of the Kootenai River in Montana and Idaho was acquired via a USGS dataset. Water quality parameters were scrubbed from relevant USGS gage stations. In total, the dataset had 261 observations across nine study (sampling) sites (Table 3.1). Six years (2018 to 2023) of data are available, mostly in the Spring and Fall.
 
-```{r water_processed_stats_table}
+```{r Table 3.1, echo = FALSE, warning = FALSE}
 water_processed_stats_table
 ```
 
@@ -1786,25 +1791,25 @@ These variables were hypothesized to explain Se concentrations in surface waters
 
 ## 3.3 Selenium Speciation and Concentrations
 
-Seven dissolved Se species were available in the dataset **(Table se_speciation_watershed_seasonal)**. These species were present with varying frequencies. Importantly, sediment-associated Se was also available in the dataset but was excluded from this analysis as key explanatory variables such as dissolved organic matter concentration, sediment type, and sediment depth could not be reasonably acquired for this anaysis.
+Seven dissolved Se species were available in the dataset (Table 3.2). These species were present with varying frequencies. Importantly, sediment-associated Se was also available in the dataset but was excluded from this analysis as key explanatory variables such as dissolved organic matter concentration, sediment type, and sediment depth could not be reasonably acquired for this anaysis.
 
-```{r se_speciation_watershed_seasonal}
+```{r Table 3.2, echo = FALSE, warning = FALSE}
 se_speciation_watershed_seasonal
 ```
  
 Initially, it was questioned if individual Se species could be predicted using the above water quality parameters, however, it became clear that there was insufficient data to support this analysis. In fact, `r round((count(water_processed %>% filter(str_detect(qualifiers, "U")))/nrow(water_processed))*100, 2)`% of the dataset indicated the result was below the method detection limit. This indicates that data may be unreliable, so conservatively, data were assigned the method detection limit. Instead of an individual analysis on data, dissolved species were summed to create a total dissolved selenium concentration, which was used in subsequent analysis.
 
-As stated previously, there are a total of six years of data collected. Data are most abundant in 2021, 2022, and 2023, however, there was insufficient data to model on a year-by-year basis. Instead, samples were grouped and modeled by season. Samples collected in March, April, and May were categorized as "Spring" and those collected in August, September, and October were categorized as "Fall". Some samples were collected in the Winter, however, for simplicity these observations were excluded. It is expected that selenium concentrations would vary by season due to climactic events such as snowmelt runoff. No statistic analysis was performed to assess if speciations varied by season or in the same season across years, however, this was visually assessed **(Figure se_speciation_by_site_plot)**. 
+As stated previously, there are a total of six years of data collected. Data are most abundant in 2021, 2022, and 2023, however, there was insufficient data to model on a year-by-year basis. Instead, samples were grouped and modeled by season. Samples collected in March, April, and May were categorized as "Spring" and those collected in August, September, and October were categorized as "Fall". Some samples were collected in the Winter, however, for simplicity these observations were excluded. It is expected that selenium concentrations would vary by season due to climactic events such as snowmelt runoff. No statistic analysis was performed to assess if speciations varied by season or in the same season across years, however, this was visually assessed (Figure 3.1). 
 
-```{r se_speciation_by_site_plot}
+```{r Figure 3.1, echo = FALSE, warning = FALSE}
 se_speciation_by_site_plot
 ```
 
 It can be seen that surface waters are dominated by elemental selenium and selenium(VI) for most years. An important exception to this is Spring 2021, which appeared to have higher diversity in speciation than other years and even other seasons. Whether this is due to a change in mining activity, climate-related events, or another factor is unknown. Despite this difference in speciation, this time point was still included.
 
-In terms of absolute concentrations across study sites, it is clear than four sites contribute the highest concentrations **(Figure total_se_all_years_plot)**.
+In terms of absolute concentrations across study sites, it is clear than four sites contribute the highest concentrations **(Figure 3.2)**.
 
-```{r total_se_all_years_plot}
+```{r Figure 3.2, echo = FALSE, warning = FALSE}
 total_se_all_years_plot
 ```
 
@@ -1812,31 +1817,31 @@ Again, the Spring 2021 season appears to be an outlier, where Lake Koocanusa at 
 
 ## 3.4 Final Model Dataset
 
-The final dataset contains 63 total observations, grouped by season **(Table water_see_summ_table)**. 
+The final dataset contains 63 total observations, grouped by season **(Table 3.3)**. 
 
-```{r water_see_summ_table}
-water_see_summ_table
+```{r Table 3.3, echo = FALSE, warning = FALSE}
+water_se_2_summ_table
 ```
 
-The average Se concentration was higher in the fall than the spring (1.08 $\mu g/L compared to 0.80 $\mu g/L). Interestingly, the spring dataset appears to be heavily skewed to the left as evidenced by the median being only 0.07 $\mu g/L, suggesting that there may be some outliers that are skewing the mean to be higher. This is supported by a maximum in the spring that is nearly twice as high as in the fall.
+The average Se concentration was higher in the fall than the spring (1.08 $\mu$ g/L compared to 0.80 $\mu$ g/L). Interestingly, the spring dataset appears to be heavily skewed to the left as evidenced by the median being only 0.07 $\mu$ g/L, suggesting that there may be some outliers that are skewing the mean to be higher. This is supported by a maximum in the spring that is nearly twice as high as in the fall.
 
-** Add sentences about gage and discharge too **
+As expected, discharge (measured in cubit feet per second) was higher in the spring than in the fall, averaging at 8366.33 ft^3^/s in the spring compared to 4753.51 ft^3^/s in the fall. The maximum discharge in the spring was also much higher at 
 
 ## 3.5 Linear Models
 
 To model total selenium concentrations as a function of water quality parameters, a fixed effect linear model was applied. This model controls for all variables, whether they are observed or not, as long as they are consistent within a larger category (https://theeffectbook.net/ch-FixedEffects.html). Such a model was necessary for this application as variables were merged across years and sites as previously described. These fixed effects were each evaluated before a final model was designated.
 
-As data availability is limited, multiple models were considered in a "tiered" approach. Explanatory variables were added into the model based on availability (**Table water_data_counts**). 
+As data availability is limited, multiple models were considered in a "tiered" approach. Explanatory variables were added into the model based on availability (**Table 3.4**). 
 
-```{r water_data_counts}
+```{r Table 3.4, echo = FALSE, warning = FALSE}
 water_data_counts
 ```
 
 First, a simple linear model with gage as the explanatory variable was considered. This explanatory variable had the most complete dataset, being available for 63/63 (100%) observations. However, it was deemed that a simple model may be insufficient so this was not evaluated. Discharge was then added to the model, being available for 55/63 (87.30%) observations. Finally, temperature was considered for addition to the model, however, this variable was only available for 19/63 (30.16)% of observations. The other explanatory variables that were queried from USGS gage stations were unfortunately not available for sufficient observations to be included in the analysis. Ultimately, temperature and other variables were not included in the model based on small sample size. This limitation is discussed in more detail below.
 
-A scatter matrix with the three proposed explanatory variables was created for spring and fall, independently **(Figure wq_scatter_matrix_spring)**. The scatter matrix with spring data suggests that both discharge and total selenium (total_se) should be log transformed, though this is not observed in the fall matrix. Correlation coefficients are potentially concerning between gage and discharge during both the spring (0.723) and fall (0.710).
+A scatter matrix with the three proposed explanatory variables was created for spring and fall, independently (Figure 3.3). The scatter matrix with spring data suggests that both discharge and total selenium (total_se) should be log transformed, though this is not observed in the fall matrix. Correlation coefficients are potentially concerning between gage and discharge during both the spring (0.723) and fall (0.710).
 
-```{r wq_scatter_matrix}
+```{r Figure 3.3, echo = FALSE, warning = FALSE}
 wq_scatter_matrix_spring
 wq_scatter_matrix_fall
 ```
@@ -1845,17 +1850,17 @@ wq_scatter_matrix_fall
 
 Together, discharge and gage data are available for 55 observations, comprised of 25 from the Spring and 30 from the Fall. It was anticipated that these two explanatory variables would be an improved model, thus both fixed effect and log transformations were assessed in more detail to develop the model.
 
-This model was first run with just year as the fixed effect, next with just usgs_site_number as the fixed effect, and finally with both year and usgs_site_number as fixed effects. The log-transformed dischange and total_se variables were used as the scatter matrix and established literature suggests that this is a common data treatment as rivers typically exist at a low flow state (a more robust analysis of these variables was reserved for the final model) (https://pubs.usgs.gov/publication/tm4A3). Initial review of model performance suggested that year and usgs_site_number together as the fixed effect was preferable based on the adjusted R^2^, within R^2^, and RMSE, thus that model was chosen to more forward (further evaluation of assumptions is below) **(Table water_feols_2_fe_summary)**. However, it is important to note this model has the worst performance in terms of explanatory variable significance of any of the three.
+This model was first run with just year as the fixed effect, next with just usgs_site_number as the fixed effect, and finally with both year and usgs_site_number as fixed effects. The log-transformed dischange and total_se variables were used as the scatter matrix and established literature suggests that this is a common data treatment as rivers typically exist at a low flow state (a more robust analysis of these variables was reserved for the final model) (https://pubs.usgs.gov/publication/tm4A3). Initial review of model performance suggested that year and usgs_site_number together as the fixed effect was preferable based on the adjusted R^2^, within R^2^, and RMSE, thus that model was chosen to more forward (further evaluation of assumptions is below) (Table 3.5). However, it is important to note this model has the worst performance in terms of explanatory variable significance of any of the three.
 
-```{r water_feols_2_fe_summary}
+```{r Table 3.5, echo = FALSE, warning = FALSE}
 water_feols_2_fe_summary
 ```
 
 In regards to the other proposed models, the usgs_site_number fixed effect model and the year fixed effect model both had a favorable adjusted R^2^ and explanatory variable significance. The usgs_site_number model had favorable within R^2^ and RMSE, but was set aside due to scope and a desire to explain as much fixed effect as possible. The year model had a favorable adjusted R^2^, however, the RMSE was the highest of the models and the within R^2^ was suspiciously high, thus this model was not evaluated further. Therefore the proposed final model was based off two explanatory variables (gage and discharge), one dummy variable (season), and two fixed effects (year and usgs_site_number). 
 
-As suggested above, log transformations of total_se and discharge were evaluated to determine which combination would provide the strongest model **(Table water_feols_2_trans_summary)**.
+As suggested above, log transformations of total_se and discharge were evaluated to determine which combination would provide the strongest model (Table 3.6).
 
-```{r water_feols_2_trans_summary}
+```{r Table 3.6, echo = FALSE, warning = FALSE}
 water_feols_2_trans_summary
 ```
 
@@ -1863,25 +1868,20 @@ When the response variable total_se was log transformed, log transforming the di
 
 To ensure that the model was robust against heteroskedasticity, the model summary was recomputed with the variance-covariance matrix (vcov) argument equal to "hetero" (results not shown). This inclusion did not alter the R^2^ values or the RMSE, but it did increase the explanatory variable p-values, making them less significant. For this reason the final model did not include this adjustment.
 
-The resulting final two-way fixed effect equations are as follows:
+The resulting final two-way fixed effect equations is as follows:
 
-*Symbolic Format*
-Y_{it} = $\beta_1 X_{1it} + $\beta_2 X_{2it} + $\gamma D1_{i} + $\alpha_1 + $\lambda_t + u_{it}
+$$\text{ln(total_se)} = \beta_1 \text{ gage} + \beta_2 \text{ ln(discharge)} + \gamma \text{ season} + \alpha_1 + \lambda_t + u_{it},$$ 
+The model statistics and coefficients are available in Table 3.7.
 
-*Variable Format*
-ln(total_se) = $\beta_1 gage + $\beta_2 ln(discharge) + $\gamma season + $\alpha_1 + $\lambda_t + u_{it}
-
-The model statistics and coefficients are available in **Table water_feols_2_table**.
-
-```{r water_feols_2_table}
+```{r Table 3.7, echo = FALSE, warning = FALSE}
 water_feols_2_table
 ```
 
 This model explained 97.3% of the variation in the data, with an adjusted-within R2 of 13.4%. A change in gage height [ft] was associated with a 0.020% change in selenium concentration, and a 1% change in discharge [ft^3^/s] was associated with a 0.212% change in selenium concentration. The polarity of these coefficients was expected, as usually increased water flow is associated with increased selenium concentration in this watershed (Ministry of Environment and Parks, 2026). However, it was observed that there was a negative association with the dummy variable of season during Spring, which is contrary to the conditions in the watershed (discharge and gage are typically higher in the spring).
 
-The residuals were evaluated in a residuals versus fitted plot **(Figure res_vs_fit_2)**. There are two obvious clusters of residuals which is likely due to **what**. Nonetheless, the data are evenly distributed across the zero line suggesting homoskedasticity.
+The residuals were evaluated in a residuals versus fitted plot **(Figure 3.4)**. There are two obvious clusters of residuals which is due to the dataset being separated by season. Nonetheless, the data are evenly distributed across the zero line suggesting homoskedasticity.
 
-```{r res_vs_fit_2}
+```{r Figure 3.4, echo = FALSE, warning = FALSE}
 res_vs_fit_2
 ```
 
@@ -2052,9 +2052,6 @@ tissue_wilc_tbl
 
 ## 4.7 Model Limitations and Considerations
 
-lab/tissue confounding, and possible non-independence among fish from the same site or season
-considerations for future modelling and research: other studies have use LMMs and non-parametric tests, could consider using that in the future. etc 
-
 **Laboratory confounding.** Tissue type was almost perfectly confounded with analytical laboratory: most liver samples were analysed by one laboratory and most egg and muscle samples by another, which would create a systematic inter-laboratory bias that would be indistinguishable from a tissue effect. Given the size of the observed differences (several-fold), lab bias is unlikely to explain them entirely, but it could inflate or reduce particular contrasts, especially those involving liver. This cannot be resolved statistically with the data available, but inter-laboratory comparison data or split samples would be ideal to rectify this. 
 
 **Estimated liver dry weights.** `r n_liver_est` of `r n_fish` liver samples had dry weight estimated using a fixed moisture content (77.4%) rather than measured. Real variation in liver moisture is therefore carried into the dry-weight concentrations as error, and any systematic difference between true and assumed moisture would bias liver concentrations relative to the other tissues.
@@ -2065,15 +2062,16 @@ considerations for future modelling and research: other studies have use LMMs an
 
 **Future work.** Linear mixed models with random intercepts for fish nested within site (and season) would model the hierarchical structure directly. Other similar toxicological and tissue partitioning studies have used LMMs (Molbert et al., 2026) and non-parametric tests (Kruskal-Wallis ranked sums test followed by Dunn’s multiple comparison tes) (Mebane et al., 2025) to carry out their statistical analysis without excessiv econcerns of meeting normality and equal variance assumptions, so confirmation of this study's findings using such methods would be ideal. These would also use fish with incomplete tissue sets and allow covariates such as length or exposure level. Modelling tissue-to-tissue relationships (e.g., regressing egg Se on muscle Se) would support conversion of non-lethal muscle samples to egg-equivalent concentrations for comparison with egg-based criteria, as is done in EPA (2016). 
 
-# 5. Using Dissolved Concentrations to Inform Biological Exposures
+# 5. Conclusions and Future Work
+
+I put some future work in my section so idk if we should move it here or just leave it in the other section - i think we can broadly summarise, even if it means restating (maybe highlighting the broader research/data availability needs and not including the statistical analysis recommendations here?)
 
 Discussion section to merge our two sections, I kinda hate this section title so we can change it - lowkey what if we just call it discussion
 
 A full ecological risk assessment would go far beyond the two questions we have addressed in this study. For example, effects assessments would ideally cover a range of all relevant taxa, including how Selenium may be transferred between trophic levels. **smth chem?**
 
-# 6. Conclusions and Future Work
 
-I put some future work in my section so idk if we should move it here or just leave it in the other section - i think we can broadly summarise, even if it means restating (maybe highlighting the broader research/data availability needs and not including the statistical analysis recommendations here?)
+Looking at bioaccumulation and tissue partitioning within individual female Mountain Whitefish, Se concentration differed strongly among tissues, with Tukey post hoc tests ordering ln Se concentration in various, biologically relevant tissue types as liver > egg > muscle. This result was robust to sensitivity checks excluding outliers and using the Friedman test as a less rigid confirmatory model. These findings broadly agree with Mebane et al. (2025), who analyzed the same Kootenai River dataset and reported the highest Se concentrations in liver, relative to egg/ovary, muscle, and carcass for both MWF and Rainbow Trout. These results are limited by confounding of tissue with analytical laboratory, estimated liver dry weights, a sample of gravid females only, and an analysis that does not model site-level clustering. A full ecological risk assessment would extend beyond a single species to the whole food web. Importantly, it would quantify trophic transfer of Se from water and particulates through invertebrates to fish and fish-eating wildlife, develop site-specific relationships between non-lethal tissues and egg Se for comparison with the EPA (2016) criterion, and establish exposure–effect relationships (e.g., egg Se and larval deformity) for resident fish, invertebrates, and other sensitive taxa. It would also be important to convert model results (e.g., geometric means as obtained in this study) into interpretable values in the context of environmental standards for effective application into policy (EPA, 2016).
 
 
 
@@ -2086,6 +2084,8 @@ Bakeman R. (2005). Recommended effect size statistics for repeated measures desi
 Friedman, M. (1937). The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance. Journal of the American Statistical Association, 32(200), 675–701. https://doi.org/10.2307/2279372
 
 Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of profile data. Psychometrika, 24(2), 95–112. https://doi.org/10.1007/BF02289823
+
+Government of British Columbia. “Mining in the Elk Valley.” Elk Valley Water Quality Hub - Government of British Columbia, 26 Mar. 2026, elkvalleywaterquality.gov.bc.ca/about-the-elk-valley/mining-in-the-elk-valley/. 
 
 Hamilton S. J. (2004). Review of selenium toxicity in the aquatic food chain. The Science of the total environment, 326(1-3), 1–31. https://doi.org/10.1016/j.scitotenv.2004.01.019
 
@@ -2103,13 +2103,13 @@ Lenth, R. V. (2024). emmeans: Estimated marginal means, aka least-squares means 
 
 Mauchly, J. W. (1940). Significance Test for Sphericity of a Normal n-Variate Distribution. The Annals of Mathematical Statistics, 11(2), 204–209. http://www.jstor.org/stable/2235878
 
-
 Mebane, C.A., Stewart, A.R., Murray, E., Short, T., Kocen, V., & Zinsser, L.M. (2025). Bioaccumulation and trophic transfer of selenium in a large oligotrophic river. Environmental Toxicology and Chemistry, 44(10), 2864–2888. https://doi.org/10.1093/etojnl/vgaf149 
 
 Ministry of Environment and Parks. (2026). Selenium Conditions in the Canadian  Portion of Koocanusa Reservoir  2015-2025.
 
-Molbert, N., Dunnigan, J. L., Schmidt, T. S., Selch, T. M., Balmer, B. C., Moloney, M. A., & Brandt, J. E. (2026). Selenium and mercury tissue partitioning and trophodynamics in the Lake Koocanusa (USA-Canada) fish community. Environmental pollution (Barking, Essex : 1987), 392, 127623. https://doi.org/10.1016/j.envpol.2025.127623
+Mohr, Kylie, and Luna Anna Archey. “Pollution Knows No Borders.” High Country News, 1 July 2024, www.hcn.org/issues/56-7/pollution-knows-no-borders/.
 
+Molbert, N., Dunnigan, J. L., Schmidt, T. S., Selch, T. M., Balmer, B. C., Moloney, M. A., & Brandt, J. E. (2026). Selenium and mercury tissue partitioning and trophodynamics in the Lake Koocanusa (USA-Canada) fish community. Environmental pollution (Barking, Essex : 1987), 392, 127623. https://doi.org/10.1016/j.envpol.2025.127623
 
 Murray, E. M., Kocen, V. A., Mebane, C. A., Stewart, R., Short, T. M., Kakouros, E., Parrish, N. C., Hoyle, G., & Zinsser, L. M. (2025). Selenium in water, sediment, periphyton, benthic invertebrate and fish tissues from the Kootenai River, Idaho and Montana [Xml,xlsx,png]. U.S. Geological Survey. https://doi.org/10.5066/P9XUP6GT
 
@@ -2120,8 +2120,6 @@ Sumana, S. L., Chen, H., Shui, Y., Zhang, C., Yu, F., Zhu, J., & Su, S. (2023). 
 Rudolph, B. L., Andreller, I., & Kennedy, C. J. (2008). Reproductive success, early life stage development, and survival of westslope cutthroat trout (Oncorhynchus clarki lewisi) exposed to elevated selenium in an area of active coal mining. Environmental science & technology, 42(8), 3109–3114. https://doi.org/10.1021/es072034d 
 
 USEPA (2016). Aquatic Life Ambient Water Quality Criterion for Selenium – Freshwater 2016. EPA 822-R-16-006.
-
-
 
 
 
