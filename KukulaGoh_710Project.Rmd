@@ -387,7 +387,7 @@ paired_shap_norm <- difference_normality |>
   tab_style(style = cell_text(weight = "bold"),
             locations = cells_body(columns = p_value, rows = p_value < 0.05)) |>
   tab_spanner(label = "Shapiro–Wilk", columns = c(W, p_value)) |>
-  tab_header(title = "Table 4.6. Shapiro–Wilk tests of within-fish differences in ln Se") |>
+  tab_header(title = "Table 4.5. Shapiro–Wilk tests of within-fish differences in ln Se") |>
   tab_footnote("Differences are ln(Se) of the first tissue minus the second, per fish. Bold p-values indicate departure from normality at α = 0.05.") |>
   tab_options(table.font.size = 12)
 
@@ -422,7 +422,7 @@ resid_shap_norm <- bind_rows(
   tab_style(style = cell_text(weight = "bold"),
             locations = cells_body(columns = p_value, rows = p_value < 0.05)) |>
   tab_spanner(label = "Shapiro–Wilk", columns = c(W, p_value)) |>
-  tab_header(title = "Table 4.5. Shapiro–Wilk tests of ln Se within tissue and of model residuals") |>
+  tab_header(title = "Table 4.4. Shapiro–Wilk tests of ln Se within tissue and of model residuals") |>
   tab_footnote("Bold p-values indicate departure from normality at α = 0.05.") |>
   tab_options(table.font.size = 12)
 
@@ -444,7 +444,7 @@ tissue_outliers <- tissue_outliers_df |>
              se = "Se (mg/kg dw)", log_se = "ln Se") |>
   fmt_number(columns = se, decimals = 1) |>
   fmt_number(columns = log_se, decimals = 2) |>
-  tab_header(title = "Table 4.8. Observations flagged as outliers within tissue")|>
+  tab_header(title = "Table 4.7. Observations flagged as outliers within tissue")|>
   tab_options(table.font.size = 12)
 
 
@@ -520,7 +520,7 @@ tissue_omnibus_table <- tissue_omnibus_comparison |>
              df = "df (effect, error)",
              ges = html("&eta;<sup>2</sup><sub>G</sub>"),
              p.value = "p") |>
-  tab_header(title = "Table 4.9. Repeated-measures ANOVA of ln Se by tissue, with and without outlying fish",
+  tab_header(title = "Table 4.8a. Repeated-measures ANOVA of ln Se by tissue, with and without outlying fish",
              subtitle = "Greenhouse–Geisser corrected; within-subject factor: tissue (3 levels)") |>
   tab_footnote("Outliers: fish with any tissue value beyond 1.5 × IQR of ln Se for that tissue; All three tissues removed for outlying fish_ids") |>
   tab_options(table.font.size = 12)
@@ -581,7 +581,7 @@ sensitivity_pairs_table <- sensitivity_pairs |>
   sub_small_vals(columns = p.value, threshold = 0.001) |>
   tab_spanner(label = "Log scale", columns = c(estimate_f, SE)) |>
   tab_spanner(label = "Ratio of geometric means", columns = c(ratio, ratio_lcl)) |>
-  tab_header(title = "Table 4.9b. Pairwise comparisons of Se among tissues, with and without outlying fish",
+  tab_header(title = "Table 4.8b. Pairwise comparisons of Se among tissues, with and without outlying fish",
              subtitle = "Estimated marginal means from the repeated-measures ANOVA on ln Se") |>
   tab_footnote("Ratio = exp(Δ ln Se). CIs and p-values are Tukey-adjusted.") |>
   tab_options(table.font.size = 12)
@@ -614,7 +614,7 @@ tissue_wilc_tbl <- tissue_wilcox |>
   fmt_number(columns = statistic, decimals = 0) |>
   fmt_number(columns = c(p, p.adj), decimals = 3) |>
   sub_small_vals(columns = c(p, p.adj), threshold = 0.001) |>
-  tab_header(title = "Table 4.10. Paired Wilcoxon signed-rank tests between tissues") |>
+  tab_header(title = "Table 4.9. Paired Wilcoxon signed-rank tests between tissues") |>
   tab_options(table.font.size = 12)
 
 ```
@@ -754,7 +754,7 @@ site_aov_table <- site_aov_tab |>
   cols_label(df = "df (effect, error)",
              ges = html("&eta;<sup>2</sup><sub>G</sub>"),
              p.value = "p") |>
-  tab_header(title = "Table 4.7. Mixed ANOVA of ln Se with site as a between-subject factor",
+  tab_header(title = "Table 4.6. Mixed ANOVA of ln Se with site as a between-subject factor",
              subtitle = paste0("n = ", n_fish, " fish from ", n_sites,
                                " sites; within-subject factor: tissue (3 levels)")) |>
   tab_footnote("Greenhouse–Geisser correction applied to within-subject terms (Tissue, Site × Tissue).") |>
@@ -1891,51 +1891,183 @@ Future research should attempt to
 * Consider the modelling of only bioavailable Se species to better inform exposure assessments
 
 
-# 4. Tissue partitioning Repeated-measures ANOVA
+# 4. Tissue partitioning modelling
+This section asks whether Se concentration differs among muscle, liver and egg tissue in Mountain Whitefish (*Prosopium williamsoni*), using fish for which all three tissues were analysed. Mountain Whitefish (MWF) were chosen as a representative native fish species of the Kootenai River which theoretically have high dietary exposure as a consequence of their benthic feeding behaviors. Benthic invertebrates (e.g., mayflies and oligochaetes) are known to efficiently absorb selenium from coal-mining or agricultural runoff and transfer it directly to bottom-feeding whitefish like MWF (Klaczek et al., 2024). As such, MWF are an interesting and important species to understand mid-trophic bioaccumulative and partitioning behaviors of Selenium.
 
 ## 4.1 Data Wrangling 
-how data was organized
+Biological Se data were extracted from the USGS dataset (Murray et al., 2025). Records were restricted to fish samples analysed for Se and reported on a dry-weight basis. We retained only the three tissue-specific matrices of interest: muscle (`Fish_MSC`), liver (`Fish_LVR`) and egg (`Fish_EGG`). Whole-body and carcass samples were excluded because they represent aggregate burdens rather than individual tissues. Testis samples were excluded because they were available for only four fish. Results flagged with a QA/QC qualifier, and records that were derived values rather than raw laboratory results, were also removed.
+
+After filtering, `r n_fish_any` Mountain Whitefish had Se measured in at least one tissue. Because the analysis compares tissues within individuals, we retained only fish with all three tissues measured (complete cases). This gave `r n_fish` fish and `r n_obs` tissue observations from `r n_sites` sites and `r n_seasons` sampling seasons. We confirmed that each fish contributed exactly one measurement per tissue. All retained fish were female (as a consequence of requiring egg samples), so sex differences could not be examined.
+
 ## 4.2 Descriptive Statistics
-summary stats table and brief overview 
-distribution plots and justification for log transform. 
+Se concentrations differed substantially among tissues (Table 4.1a, 4.1b). Pooled across tissues (n = `r raw_pool$n` samples), Se ranged from `r round(raw_pool$min, 1)` to `r round(raw_pool$max, 1)` mg/kg dw (median `r round(raw_pool$median, 1)`, skewness `r round(raw_pool$skewness, 2)`). After ln transformation, pooled skewness was `r round(log_pool$skewness, 2)`. 
+
+```{r Table 4.1a, echo=FALSE}
+tissue_summ_table
+```
+
+```{r Table 4.1b, echo=FALSE}
+log_tissue_summ_table
+```
+
+Liver had the highest median concentration (`r round(raw_summ$median[raw_summ$tissue == "Liver"], 1)` mg/kg dw), followed by egg (`r round(raw_summ$median[raw_summ$tissue == "Egg"], 1)` mg/kg dw) and muscle (`r round(raw_summ$median[raw_summ$tissue == "Muscle"], 1)` mg/kg dw). The paired lines in Figure 4.1 also show that fish with high Se in one tissue tend to have high Se in the others. Much of the variation is therefore among fish rather than among tissues, which motivates a within-subject design.
+
+```{r Figure 4.1, echo = FALSE, fig.width = 6, fig.height = 4, fig.align = "center", fig.cap = "Figure 4.1. Se concentration (mg/kg dw) in muscle, liver and egg of Mountain Whitefish. Grey lines join tissues from the same fish."}
+tissue_raw_box
+```
+
+On the raw scale, each tissue was right-skewed (skewness `r round(min(raw_summ$skewness), 2)` to `r round(max(raw_summ$skewness), 2)`), and spread increased with the mean (Figure 4.2). We therefore analysed ln-transformed Se. Beyond improving distributional shape, the log scale suits concentration data, where differences are multiplicative. A difference in ln Se between two tissues back-transforms to a ratio of geometric means (e.g., "liver Se is *x* times muscle Se"), which is more interpretable than an arithmetic difference when variance scales with the mean.
+
+```{r Fig. 4.2, echo = FALSE, fig.width = 6, fig.height = 5,fig.align = "center", fig.cap = "Figure 4.2. Distribution of Se by tissue on the raw (right) and natural-log (left) scales."}
+tissue_comp_hist
+```
+
 ## 4.3 Repeated Measures ANOVA
-print model results + GG correction results (combined table)
-justification for method selection. explanatory and response variables. null and alt hypotheses. model construction (any fixed effects etc...?)
-post hoc tests
+Each fish contributed one measurement of each tissue, so observations are not independent: tissues from the same fish share that fish's exposure history, size, age and physiology. A one-way repeated-measures (within-subjects) ANOVA accounts for this. It removes each fish's overall Se level (its baseline) and tests tissue differences against within-fish variation only. This is more powerful than a between-groups ANOVA and avoids pseudoreplication.
+
+The response variable was ln Se (mg/kg dw), tissue (muscle, liver, egg) was the within-subject factor, and fish was the subject. The model is
+
+$$\ln(\text{Se}_{ij}) = \mu + \tau_j + \pi_i + \varepsilon_{ij},$$
+
+where $\tau_j$ is the effect of tissue $j$, $\pi_i$ is the effect of fish $i$, and $\varepsilon_{ij}$ is residual error. No other fixed effects were included.
+
+- H~0~: mean ln Se is equal across tissues ($\mu_{\text{muscle}} = \mu_{\text{liver}} = \mu_{\text{egg}}$); equivalently, geometric-mean Se does not differ among tissues.
+- H~A~: at least one tissue differs in geometric mean Se.
+
+The model was fitted with `afex::aov_ez()` (Singmann et al., 2024). Sphericity was tested with Mauchly's test (Mauchly, 1940), and degrees of freedom were corrected with the Greenhouse–Geisser procedure where it was violated. Effect size is reported as generalised eta squared (η²~G~; Bakeman, 2005). Post hoc pairwise comparisons used estimated marginal means from `emmeans` (Lenth, 2024) with Tukey adjustment, and back-transformed to ratios of geometric means.
+
+
+### 4.3.1 Results
+
+Mauchly's test indicated that sphericity was violated (W = `r round(mauchly_W, 3)`, p = `r signif(mauchly_p, 2)`), so we report Greenhouse–Geisser-corrected results (ε = `r round(gg_eps, 3)`). Tissue had a strong effect on ln Se (F(`r round(aov_gg[1, "num Df"], 2)`, `r round(aov_gg[1, "den Df"], 2)`) = `r round(aov_gg[1, "F"], 1)`, p < .001, η²~G~ = `r round(aov_gg[1, "ges"], 3)`; Table 4.2), so we reject H~0~ such that at least one tissue differs in geometric mean Se concentration. Uncorrected and Huynh–Feldt-corrected results led to the same conclusion, though further inferences will refer to Greenhouse–Geisser-corrected results.
+
+```{r Table 4.2, echo=F}
+omnibus_anova
+```
+
+All three pairwise contrasts were significant (Tukey-adjusted p ≤ `r signif(max(pairs_df$p.value), 2)`; Table 4.3), giving the ordering liver > egg > muscle. Geometric-mean Se in liver was `r round(ratio["Liver - Muscle"], 2)` times that in muscle (95% CI `r round(pairs_df$ratio_lcl[pairs_df$contrast == "Liver - Muscle"], 2)`–`r round(pairs_df$ratio_ucl[pairs_df$contrast == "Liver - Muscle"], 2)`) and `r round(1 / ratio["Egg - Liver"], 2)` times that in egg. Egg Se was `r round(ratio["Egg - Muscle"], 2)` times muscle Se (95% CI `r round(pairs_df$ratio_lcl[pairs_df$contrast == "Egg - Muscle"], 2)`–`r round(pairs_df$ratio_ucl[pairs_df$contrast == "Egg - Muscle"], 2)`). These results are consistent with the liver acting as the main storage and metabolic organ for Se, and with active maternal transfer concentrating Se in eggs rather than in somatic muscle (Janz et al., 2010).
+```{r Table 4.3, echo = F}
+pairs_table
+```
+
+
 ## 4.4 Assumptions Testing and Diagnostics
+
 ### 4.4.1 Normality
-Normality was assessed using Q–Q plots of ln-transformed Se concentrations, model residuals, and within-fish tissue differences, supplemented by Shapiro–Wilk tests. Tissue-specific distributions and model residuals showed tail departures. Paired differences were approximately linear over most of their distributions, although isolated tail observations remained. Shapiro–Wilk tests indicated departure from normality for muscle–egg differences (W = .950, p = .025), but not liver–egg (W = .984, p = .683) or muscle–liver differences (W = .984, p = .672).
+Normality was assessed using Q–Q plots of ln Se within each tissue, the model residuals, and within-fish differences between tissues, supplemented by Shapiro–Wilk tests. For a one-way RM-ANOVA, normality of the within-fish differences is the most relevant check, because inference about tissue effects depends on the distribution of those differences rather than on raw tissue values.
+
+Tissue-specific distributions showed departures in the tails (Shapiro–Wilk: muscle W = `r round(sw_W["Muscle"], 3)`, p = `r round(sw_p["Muscle"], 3)`; liver W = `r round(sw_W["Liver"], 3)`, p = `r round(sw_p["Liver"], 3)`; egg W = `r round(sw_W["Egg"], 3)`, p = `r round(sw_p["Egg"], 3)`), as did the model residuals (Figure 4.3, Table 4.4). 
+
+```{r fig-qq-resid, echo = FALSE, fig.width = 5, fig.height = 4,fig.align = "center", fig.cap = "Figure 4.3. Normal Q–Q plot of RM-ANOVA residuals."}
+check_normality(within_tissue_aov) |> plot(type = "qq")
+```
+
+```{r Table 4.4 Residual Shapiro, echo = F}
+resid_shap_norm
+```
+
+Paired differences were approximately linear over most of their range, although isolated tail observations remained (Figure 4.4). Shapiro–Wilk tests indicated a departure from normality for muscle–egg differences (W = `r round(diff_W["Muscle - Egg"], 3)`, p = `r round(diff_p["Muscle - Egg"], 3)`), but not for liver–egg (W = `r round(diff_W["Liver - Egg"], 3)`, p = `r round(diff_p["Liver - Egg"], 3)`) or muscle–liver differences (W = `r round(diff_W["Muscle - Liver"], 3)`, p = `r round(diff_p["Muscle - Liver"], 3)`) (Table 4.5).
+
+```{r fig-qq-diff, echo = FALSE, fig.width = 7, fig.height = 3, fig.align = "center", fig.cap = "Figure 4.4. Normal Q–Q plots of within-fish differences in ln Se between tissues."}
+qq_tiss_paired
+```
+
+
+```{r Table 4.5 Paired Shapiro, echo = F}
+paired_shap_norm
+```
+
+With n = `r n_fish` fish, ANOVA is reasonably robust to moderate non-normality, and the tissue effect is very large relative to its error. However, because the departures were concentrated in the tails, we tested whether conclusions depended on extreme observations (outlier sensitivity) or on the normality assumption itself (Friedman test) as will be described below.
+
 
 ### 4.4.2 Sphericity
-What is sphericity in a RM model (refer to why homoscedasticity is not used )
-Initial model fails sphericity test but is corrected for by Greenhouse-Geisser correction (refer corrected results) and justify use of GG correction
+In a repeated-measures design, the equal-variance assumption (homoscedasticity) of a between-groups ANOVA is replaced by sphericity: the variances of the differences between every pair of levels must be equal. Ordinary homoscedasticity tests (e.g., Levene's) assume independent groups, so they are not appropriate here, because the three tissue groups contain the same fish. When sphericity is violated, the F-test tends to inflated Type I error and becomes unreliable.
+
+Mauchly's test rejected sphericity (W = `r round(mauchly_W, 3)`, p = `r signif(mauchly_p, 2)`). The Greenhouse–Geisser correction (Greenhouse & Geisser, 1959) multiplies both degrees of freedom by ε (here `r round(gg_eps, 3)`; 1 = perfect sphericity, 0.5 = maximum violation for three levels), giving a more conservative test. We report the Greenhouse–Geisser correction as the primary result because it is the more conservative of the two standard corrections. The Huynh–Feldt correction (ε = `r round(hf_eps, 3)`; Huynh & Feldt, 1976), sometimes preferred when ε > 0.75, gave the same conclusion (Table 4.2).
+
+The residuals-versus-fitted plot (Figure 4.5) was used to check for remaining patterns in spread. Residuals were generally evenly distributed, with expected clustering by tissue type.
+
+
+```{r Fig 4.5, echo = FALSE, fig.width = 6, fig.height = 4, fig.align = "center", fig.cap = "Figure 4.5. Residuals versus fitted values from the RM-ANOVA on ln Se, coloured by tissue."}
+model_rf_plot
+```
+
 
 ### 4.4.3 Multicolinearity
-No multicolinearity because we only have one categorical predictor
+The model contains a single categorical predictor (tissue), so multicollinearity does not apply.
+
 ### Independence
-Inheerently not independent due to within-subject design, but model deals with it by isolating within-subject changes across conditions from individual baselines. Still need to check for independence between subjects, as this can be violated by site/season. 
+Measurements within a fish are inherently non-independent. The RM-ANOVA handles this by separating each fish's baseline Se level from the within-fish tissue differences. Independence is still assumed *between* fish. Fish caught at the same site or in the same season share exposure conditions, so their baseline Se is likely correlated. In a within-subject analysis, correlated baselines are absorbed by the fish term. However, if the tissue *differences* themselves varied systematically by site, for example if partitioning shifted with exposure level, that would be a greater violation of independence. We checked this by plotting within-fish differences by site (Figure 4.6) and by refitting the model with site as a between-subject factor to test the tissue × site interaction.
+
+The tissue × site interaction was significant (GG-corrected F(`r round(site_aov_gg["site_id:tissue", "num Df"], 2)`, `r round(site_aov_gg["site_id:tissue", "den Df"], 2)`) = `r round(site_aov_gg["site_id:tissue", "F"], 2)`, p < .001, η²~G~ = `r round(site_aov_gg["site_id:tissue", "ges"], 2)`), although it was small relative to the tissue main effect (η²~G~ = `r round(site_aov_gg["tissue", "ges"], 2)`) (Table 4.6). The interaction was ordinal: at every site, median within-fish differences followed the ordering liver > egg > muscle (Figure 6), and only the size of the differences varied.
+
+
+```{r Table 4.6, echo = FALSE}
+site_aov_table
+```
+
+```{r Figure 6, echo = FALSE, fig.width = 7, fig.height = 3.5, fig.cap = "Figure 6. Within-fish differences in ln Se between tissues, by site."}
+tiss_site_box
+```
+
 ## 4.5 Sensitivity Check - Outliers
-identify outliers (table)
-eplain rationale for sensitivity check without outliers
-report results referring to relevant tables
-The tissue effect remained statistically significant after excluding six fish flagged by the within-tissue outlier screen (full dataset: GG-corrected F(1.58, 83.72) = 1402.63, p < .001; sensitivity dataset: F(1.68, 78.94) = 1569.81, p < .001). Pairwise estimates changed little, and the ordering Liver > Egg > Muscle was unchanged. Generalized η² increased from .774 to .919, indicating that the omnibus effect-size estimate was more sensitive to exclusion than the estimated pairwise differences. The full dataset was retained for the primary analysis.
 
-## 4.6 Sensitivity Check - Friedman
-why use Friedman? brief interpretation of results
+Outliers were identified within each tissue as ln Se values beyond 1.5 × IQR from the quartiles (`rstatix::identify_outliers`). This flagged `r n_out_fish` fish with outlying observations (n = 14 observations in total) (Table 4.7). Removing a fish removes all three of its tissues, because the model design requires complete cases. These observations had no evident data-entry or analytical problems noted in the metadata, so they were treated as plausible biological values and retained in the primary analysis. The sensitivity analysis tests whether conclusions depend on them.
 
-## 4.7 Limitations and Considerations
+```{r Table 4.7, echo = F}
+tissue_outliers
+```
+The tissue effect remained significant after excluding the `r n_out_fish` flagged fish (all fish: GG-corrected F(`r round(aov_gg[1, "num Df"], 2)`, `r round(aov_gg[1, "den Df"], 2)`) = `r round(aov_gg[1, "F"], 2)`, p < .001; outliers removed: F(`r round(aov_gg_no[1, "num Df"], 2)`, `r round(aov_gg_no[1, "den Df"], 2)`) = `r round(aov_gg_no[1, "F"], 2)`, p < .001; Table 8a). Pairwise ratios changed slightly, and the ordering liver > egg > muscle was unchanged (Table 8b).
+
+Generalised η² rose from `r round(aov_gg[1, "ges"], 3)` to `r round(aov_gg_no[1, "ges"], 3)` (Table 4.8a). This is expected: η²~G~ includes between-fish variance in its denominator, so removing fish with unusually high or low Se shrinks that variance and inflates the effect size, even though the tissue differences themselves barely changed. The omnibus effect size was therefore more sensitive to exclusion than the substantive pairwise estimates. Because the conclusions were robust, the full dataset containing all fish was retained for the primary analysis.
+
+```{r Table 4.8a and 8b, echo = F}
+tissue_omnibus_table
+sensitivity_pairs_table
+```
+
+
+## 4.6 Sensitivity Check - Friedman Test
+Because some paired differences departed from normality, we also ran a Friedman test (Friedman, 1937), the rank-based non-parametric alternative to one-way RM-ANOVA. It ranks the three tissues within each fish and tests whether rank sums differ, so it assumes neither normality nor sphericity. Because ranking within a fish is unaffected by log transformation, the result is the same on the raw and log scales. Effect size was Kendall's W, and post hoc comparisons used paired Wilcoxon signed-rank tests with Holm adjustment.
+
+The Friedman test agreed with the parametric analysis (χ²(`r tissue_friedman$df`) = `r round(tissue_friedman$statistic, 2)`, p < .001, n = `r tissue_friedman$n`). Kendall's W = `r round(tissue_kendall$effsize, 2)` (`r tissue_kendall$magnitude` agreement) indicates that the tissue ranking was highly consistent across fish. All pairwise Wilcoxon tests were significant after Holm adjustment (p~adj~ ≤ `r signif(max(tissue_wilcox$p.adj), 2)`; Table 4.9). The tissue effect therefore does not severely depend on the normality assumption and we will continue to infer from the main RM-ANOVA results.
+
+```{r Table 4.9, echo = F}
+tissue_wilc_tbl
+
+```
+
+## 4.7 Model Limitations and Considerations
 lab/tissue confounding, and possible non-independence among fish from the same site or season
 considerations for future modelling and research: other studies have use LMMs and non-parametric tests, could consider using that in the future. etc 
+
+**Laboratory confounding.** Tissue type was almost perfectly confounded with analytical laboratory: most liver samples were analysed by one laboratory and most egg and muscle samples by another, which would create a systematic inter-laboratory bias that would be indistinguishable from a tissue effect. Given the size of the observed differences (several-fold), lab bias is unlikely to explain them entirely, but it could inflate or reduce particular contrasts, especially those involving liver. This cannot be resolved statistically with the data available, but inter-laboratory comparison data or split samples would be ideal to rectify this. 
+
+**Estimated liver dry weights.** `r n_liver_est` of `r n_fish` liver samples had dry weight estimated using a fixed moisture content (77.4%) rather than measured. Real variation in liver moisture is therefore carried into the dry-weight concentrations as error, and any systematic difference between true and assumed moisture would bias liver concentrations relative to the other tissues.
+
+**Non-independence among fish.** Fish from the same site or season are likely to share similar exposures. The RM-ANOVA absorbs baseline differences among fish, and the tissue × site check suggested that partitioning varied by site. However, the design cannot formally account for clustering of fish within sites and seasons, and some site–season combinations were represented by a single fish.
+
+**Generalizability.** Requiring complete cases restricted the analysis to `r n_fish` of `r n_fish_any` fish, all of which were females due to the EGG sample constraint. Partitioning may differ in males and immature fish, and complete-case fish may not be a random subset of all sampled fish.
+
+**Future work.** Linear mixed models with random intercepts for fish nested within site (and season) would model the hierarchical structure directly. Other similar toxicological and tissue partitioning studies have used LMMs (Molbert et al., 2026) and non-parametric tests (Kruskal-Wallis ranked sums test followed by Dunn’s multiple comparison tes) (Mebane et al., 2025) to carry out their statistical analysis without excessiv econcerns of meeting normality and equal variance assumptions, so confirmation of this study's findings using such methods would be ideal. These would also use fish with incomplete tissue sets and allow covariates such as length or exposure level. Modelling tissue-to-tissue relationships (e.g., regressing egg Se on muscle Se) would support conversion of non-lethal muscle samples to egg-equivalent concentrations for comparison with egg-based criteria, as is done in EPA (2016). 
 
 # 5. Using Dissolved Concentrations to Inform Biological Exposures
 
 Discussion section to merge our two sections, I kinda hate this section title so we can change it - lowkey what if we just call it discussion
 
+A full ecological risk assessment would go far beyond the two questions we have addressed in this study. For example, effects assessments would ideally cover a range of all relevant taxa, including how Selenium may be transferred between trophic levels. **smth chem?**
 # Conclusions and Future Work
 
 I put some future work in my section so idk if we should move it here or just leave it in the other section - i think we can broadly summarise, even if it means restating (maybe highlighting the broader research/data availability needs and not including the statistical analysis recommendations here?)
 
+
 # References
+
+Bakeman R. (2005). Recommended effect size statistics for repeated measures designs. Behavior research methods, 37(3), 379–384. https://doi.org/10.3758/bf03192707
+
+Friedman, M. (1937). The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance. Journal of the American Statistical Association, 32(200), 675–701. https://doi.org/10.2307/2279372
+
+Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of profile data. Psychometrika, 24(2), 95–112. https://doi.org/10.1007/BF02289823
 
 Hamilton S. J. (2004). Review of selenium toxicity in the aquatic food chain. The Science of the total environment, 326(1-3), 1–31. https://doi.org/10.1016/j.scitotenv.2004.01.019
 
@@ -1943,19 +2075,34 @@ Janz, David & DeForest, David & Brooks, Marjorie & Chapman, Peter & Gilron, Guy 
 
 Kennedy, C. J., McDonald, L. E., Loveridge, R., & Strosher, M. M. (2000). The effect of bioaccumulated selenium on mortalities and deformities in the eggs, larvae, and fry of a wild population of cutthroat trout (Oncorhynchus clarki lewisi). Archives of environmental contamination and toxicology, 39(1), 46–52. https://doi.org/10.1007/s002440010078 
 
+Klaczek, C. E., Goss, G. G., & Glover, C. N. (2024). Mechanistic characterization of waterborne selenite uptake in the water flea, Daphnia magna, indicates water chemistry affects toxicity in coal mine-impacted waters. Conservation physiology, 12(1), coad108. https://doi.org/10.1093/conphys/coad108
+
 Lemly A. D. (1997). A teratogenic deformity index for evaluating impacts of selenium on fish populations. Ecotoxicology and environmental safety, 37(3), 259–266. https://doi.org/10.1006/eesa.1997.1554 
 
 Lemly A. D. (2002). Symptoms and implications of selenium toxicity in fish: the Belews Lake case example. Aquatic toxicology (Amsterdam, Netherlands), 57(1-2), 39–49. https://doi.org/10.1016/s0166-445x(01)00264-8
 
+Lenth, R. V. (2024). emmeans: Estimated marginal means, aka least-squares means (R package version 1.10.1) [Computer software]. CRAN. https://CRAN.R-project.org/package=emmeans
+
+Mauchly, J. W. (1940). Significance Test for Sphericity of a Normal n-Variate Distribution. The Annals of Mathematical Statistics, 11(2), 204–209. http://www.jstor.org/stable/2235878
+
+
 Mebane, C.A., Stewart, A.R., Murray, E., Short, T., Kocen, V., & Zinsser, L.M. (2025). Bioaccumulation and trophic transfer of selenium in a large oligotrophic river. Environmental Toxicology and Chemistry, 44(10), 2864–2888. https://doi.org/10.1093/etojnl/vgaf149 
 
 Ministry of Environment and Parks. (2026). Selenium Conditions in the Canadian  Portion of Koocanusa Reservoir  2015-2025.
+
+Molbert, N., Dunnigan, J. L., Schmidt, T. S., Selch, T. M., Balmer, B. C., Moloney, M. A., & Brandt, J. E. (2026). Selenium and mercury tissue partitioning and trophodynamics in the Lake Koocanusa (USA-Canada) fish community. Environmental pollution (Barking, Essex : 1987), 392, 127623. https://doi.org/10.1016/j.envpol.2025.127623
+
+
+Murray, E. M., Kocen, V. A., Mebane, C. A., Stewart, R., Short, T. M., Kakouros, E., Parrish, N. C., Hoyle, G., & Zinsser, L. M. (2025). Selenium in water, sediment, periphyton, benthic invertebrate and fish tissues from the Kootenai River, Idaho and Montana [Xml,xlsx,png]. U.S. Geological Survey. https://doi.org/10.5066/P9XUP6GT
+
+Singmann, H., Bolker, B., Westfall, J., Aust, F., & Ben-Shachar, M. S. (2012). afex: Analysis of Factorial Experiments (p. 1.5-1) [Data set]. https://doi.org/10.32614/CRAN.package.afex
 
 Sumana, S. L., Chen, H., Shui, Y., Zhang, C., Yu, F., Zhu, J., & Su, S. (2023). Effect of Dietary Selenium on the Growth and Immune Systems of Fish. Animals : an open access journal from MDPI, 13(18), 2978. https://doi.org/10.3390/ani13182978
 
 Rudolph, B. L., Andreller, I., & Kennedy, C. J. (2008). Reproductive success, early life stage development, and survival of westslope cutthroat trout (Oncorhynchus clarki lewisi) exposed to elevated selenium in an area of active coal mining. Environmental science & technology, 42(8), 3109–3114. https://doi.org/10.1021/es072034d 
 
 USEPA (2016). Aquatic Life Ambient Water Quality Criterion for Selenium – Freshwater 2016. EPA 822-R-16-006.
+
 
 
 
