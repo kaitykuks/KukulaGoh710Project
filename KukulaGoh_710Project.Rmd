@@ -52,7 +52,7 @@ theme_set(kukulagoh_theme)
 
 ```
 
-```{r Summary Stats Function, include = FALSE}
+```{r Summary Stats Function, include = F}
 
 # Summ stats function for Se
 summ_fun <- function(d) d |>
@@ -79,9 +79,7 @@ log_summ_fun <- function(d) d |>
 
 ```
 
-## Bio Stuff
-
-```{r Biology Dataset, include = FALSE}
+```{r Biology Dataset, include = F}
 
 # Importing raw dataset
 #bio_raw <- read.csv("~/KukulaGoh710Project/Data/Raw/USGS_Se_Raw_Bio_Data.csv", skip = 1)
@@ -98,14 +96,7 @@ unique(bio_processed$sample_matrix)
 
 ```
 
-# Question 3: Does Se concentration differ between tissue types in Mountain Whitefish?
-## Hypotheses
-H0: mean ln(Se) is equal in muscle, liver, and egg:  mu_muscle = mu_liver = mu_egg
-       (i.e., the geometric mean Se does not differ among tissues)
-Ha: at least one tissue differs.
-alpha = 0.05; post hoc pairwise contrasts with Tukey/Holm adjustment.
-
-```{r 3a_Tissue data wrangling, include = FALSE}
+```{r 3a_Tissue data wrangling, include=F}
 se_tissue <- bio_processed |>
   filter(
     simplified_sample_type == "fish",
@@ -164,9 +155,16 @@ levels(tissue_df$tissue)
 
 #write_csv(tissue_df, "tissue_df.csv")
 
+# INLINE: Sample sizes
+n_fish_any <- n_distinct(MWF_tissue$fish_id)   # MWF with >= 1 tissue after QA filters
+n_fish     <- n_distinct(tissue_df$fish_id)    # complete cases
+n_obs      <- nrow(tissue_df)
+n_sites    <- n_distinct(tissue_df$site_id)
+n_seasons  <- n_distinct(tissue_df$season_id)
+
 ```
 
-```{r 3b Tissue Descriptive Stats, include = FALSE}
+```{r 3b Tissue Data exploration and Descriptive Stats, include = F}
 colSums(is.na(tissue_df))                       # all-NA columns (subsample_wet_wt_g, invert_fxn) are irrelevant here
 count(tissue_df, tissue, sample_dry_wt_method)  # liver dry wt is mostly "estimated" (fixed 77.4% moisture)
 count(tissue_df, tissue, analytical_laboratory) # lab is almost perfectly confounded with tissue
@@ -195,7 +193,7 @@ tissue_summ_table <- tissue_summ_table |>
   row_group_order(groups = c("By tissue", "Pooled (for context only)")) |>
   tab_footnote("Pooled row: n counts total # of tissue samples (3 per fish); n = 54 fish.",
                locations = cells_body(columns = n, rows = tissue == "All tissues (pooled)")) |>
-  tab_header(title = "Se in Mountain Whitefish tissues (n = 54 fish, 3 tissues each)")
+  tab_header(title = "Table 4.1a: Se MWF Tissue Concentration Summary Statistics")
 
 tissue_summ_table
 
@@ -225,7 +223,7 @@ log_tissue_summ_table <- log_tissue_summ_table |>
   row_group_order(groups = c("By tissue", "Pooled (for context only)")) |>
   tab_footnote("Pooled row: n counts total # of tissue samples (3 per fish); n = 54 fish.",
                locations = cells_body(columns = n, rows = tissue == "All tissues (pooled)")) |>
-  tab_header(title = "ln Se in Mountain Whitefish tissues (n = 54 fish, 3 tissues each)")
+  tab_header(title = "Table 4.1b: ln Se MWF Tissue Concentration Summary Statistics")
 
 log_tissue_summ_table
 
@@ -255,7 +253,7 @@ tissue_log_violin <- ggplot(tissue_df, aes(x = factor(tissue), y = log_se)) +
   geom_violin() +
   geom_jitter(width = 0.15, alpha = 0.5)+
   geom_line(aes(group = fish_id), colour = "grey70", alpha = .5) +
-  labs(x = "Tissue type", y = "Se concentration (mg/kg)",
+  labs(x = "Tissue type", y = "Se concentration (ln mg/kg)",
        title = "ln Se in Mountain Whitefish tissues (paired by fish)") +
   kukulagoh_theme
 
@@ -275,10 +273,14 @@ tissue_comp_hist <- tissue_df |>
 
 tissue_comp_hist
 
-
+# INLINE: Descriptive summaries (numeric)
+raw_summ <- tissue_df |> group_by(tissue) |> summ_fun()
+log_summ <- tissue_df |> group_by(tissue) |> log_summ_fun()
+raw_pool <- tissue_df |> summ_fun()
+log_pool <- tissue_df |> log_summ_fun()
 ```
 
-```{r tissue model}
+```{r tissue model, include = FALSE}
 #Initial model: within subjects repeated measure ANOVA
 within_tissue_aov <- afex::aov_ez(
   id = "fish_id",
@@ -289,12 +291,12 @@ within_tissue_aov <- afex::aov_ez(
 summary(within_tissue_aov) #includes Mauchly test for sphericity + GG/HF corrections
 print(within_tissue_aov) # prints GG corrected values on the model
 
-# posthoc
+# posthoc Tukey
 emmeans(within_tissue_aov, ~tissue) |> 
   pairs(adjust="tukey")
 
-tiss_norm <- performance::check_normality(within_tissue_aov)
-tiss_norm
+performance::check_normality(within_tissue_aov)
+
 
 # assumptions
 ## for diagnostics, building a lm()-type model which gives same error term as the afex (same F-stat)
@@ -308,13 +310,10 @@ diag_df <- tissue_df |>
          .std    = rstandard(tissue_diag))
 
 
-ggplot(diag_df, aes(.fitted, .resid, colour = tissue)) +
+model_rf_plot <- ggplot(diag_df, aes(.fitted, .resid, colour = tissue)) +
   geom_point(alpha = 0.7) +
   geom_hline(yintercept = 0, linetype = "dashed") +
-  labs(x = "Fitted Se (mg/kg dry weight)",
-       y = "Residual Se (mg/kg dry weight)",
-       colour = "Tissue",
-       title = "Residuals vs fitted: repeated-measures ANOVA (ln Se)") +
+  labs(x = "Fitted ln Se (ln mg/kg dw)", y = "Residual (ln mg/kg dw)", colour = "Tissue") +
   theme_bw()
 
 library(rstatix)
@@ -375,16 +374,80 @@ difference_normality <- tissue_differences |>
 
 difference_normality
 
+paired_shap_norm <- difference_normality |>
+  mutate(comparison = str_replace(comparison, " - ", " − ")) |>
+  gt() |>
+  cols_label(comparison = "Within-fish difference",
+             n = "n",
+             W = "W",
+             p_value = "p") |>
+  fmt_number(columns = W, decimals = 3) |>
+  fmt_number(columns = p_value, decimals = 3) |>
+  sub_small_vals(columns = p_value, threshold = 0.001) |>
+  tab_style(style = cell_text(weight = "bold"),
+            locations = cells_body(columns = p_value, rows = p_value < 0.05)) |>
+  tab_spanner(label = "Shapiro–Wilk", columns = c(W, p_value)) |>
+  tab_header(title = "Table 4.6. Shapiro–Wilk tests of within-fish differences in ln Se") |>
+  tab_footnote("Differences are ln(Se) of the first tissue minus the second, per fish. Bold p-values indicate departure from normality at α = 0.05.") |>
+  tab_options(table.font.size = 12)
+
+paired_shap_norm
+
 ## Model residual normality
 check_normality(within_tissue_aov) |> plot(type = "qq")
+
+aov_resid <- residuals(within_tissue_aov, append = FALSE)
+resid_sw  <- shapiro.test(aov_resid)
+
+resid_shap_norm <- bind_rows(
+  tissue_df |>
+    group_by(tissue) |>
+    summarise(n = n(),
+              W = unname(shapiro.test(log_se)$statistic),
+              p_value = shapiro.test(log_se)$p.value,
+              .groups = "drop") |>
+    mutate(test = as.character(tissue), group = "ln Se within tissue"),
+  tibble(test = "All residuals",
+         n = length(aov_resid),
+         W = unname(resid_sw$statistic),
+         p_value = resid_sw$p.value,
+         group = "RM-ANOVA residuals")
+) |>
+  select(group, test, n, W, p_value) |>
+  gt(groupname_col = "group") |>
+  cols_label(test = "", n = "n", W = "W", p_value = "p") |>
+  fmt_number(columns = W, decimals = 3) |>
+  fmt_number(columns = p_value, decimals = 3) |>
+  sub_small_vals(columns = p_value, threshold = 0.001) |>
+  tab_style(style = cell_text(weight = "bold"),
+            locations = cells_body(columns = p_value, rows = p_value < 0.05)) |>
+  tab_spanner(label = "Shapiro–Wilk", columns = c(W, p_value)) |>
+  tab_header(title = "Table 4.5. Shapiro–Wilk tests of ln Se within tissue and of model residuals") |>
+  tab_footnote("Bold p-values indicate departure from normality at α = 0.05.") |>
+  tab_options(table.font.size = 12)
+
+resid_shap_norm
+
 
 # (ii) Independence and Identically Distributed
 # (iii) Outliers
 ## ID outlying tissue observations
-tissue_outliers <- tissue_df |> 
+tissue_outliers_df <- tissue_df |> 
   group_by(tissue) |> 
   identify_outliers(log_se)
-tissue_outliers
+
+tissue_outliers <- tissue_outliers_df |>
+  select(fish_id, tissue, site_id, season_id, se, log_se) |>
+  arrange(fish_id, log_se) |>
+  gt() |>
+  cols_label(fish_id = "Fish ID", tissue = "Tissue", site_id = "Site", season_id = "Season",
+             se = "Se (mg/kg dw)", log_se = "ln Se") |>
+  fmt_number(columns = se, decimals = 1) |>
+  fmt_number(columns = log_se, decimals = 2) |>
+  tab_header(title = "Table 4.8. Observations flagged as outliers within tissue")|>
+  tab_options(table.font.size = 12)
+
+
 
 #ID outlying tissue contrasts 
 contrast_tail_fish <- tissue_differences |>
@@ -397,25 +460,11 @@ contrast_tail_fish
 
 # (v) Sphericity - already corrected for by afex aov
 
-# (vi) homoscedasticity
-
-
 ```
-
-Assumptions evaluation for initial model:
-- Normality: Data is not normal, gets worse with log-transformation.
-- Independence: Inheerently not independent due to within-subject design, but model deals with it by isolating within-subject changes across conditions from individual baselines. Still need to check for independence between subjects, as this can be violated by site/season
-- No multicolinearity because we only have one categorical predictor
-- Heteroscedastic:I think should be corrected for with sphericity?  Because homoscedasticity assumes independence, not relevant to within-subject design.
-- Sphericity: Initial model fails sphericity test but is corrected for by Greenhouse-Geisser correction
-- Lab/method confounder: tissue is confounded with analytical_laboratory (liver ~majority Menlo, egg/muscle ~majority EPA) Cannot be separated statistically (limitation)
-
-
-On normality analysis: Normality was assessed using Q–Q plots of ln-transformed Se concentrations, model residuals, and within-fish tissue differences, supplemented by Shapiro–Wilk tests. Tissue-specific distributions and model residuals showed tail departures. Paired differences were approximately linear over most of their distributions, although isolated tail observations remained. Shapiro–Wilk tests indicated departure from normality for muscle–egg differences (W = .950, p = .025), but not liver–egg (W = .984, p = .683) or muscle–liver differences (W = .984, p = .672).
 
 ```{r Tissue outlier sensitivity, include = F}
 tissue_df_no_outliers <- tissue_df |>
-  anti_join(tissue_outliers, by = "fish_id") |>
+  anti_join(tissue_outliers_df, by = "fish_id") |>
   droplevels()
 
 # Check how many fish were excluded
@@ -457,8 +506,28 @@ tissue_omnibus_comparison <- bind_rows(
 
 tissue_omnibus_comparison
 
-# pairwise sensitivity
+tissue_omnibus_table <- tissue_omnibus_comparison |>
+  mutate(
+    F = str_trim(str_remove_all(F, "[*+]")),  # remove significance stars from nice()
+    analysis = case_match(analysis,
+      "All fish"         ~ paste0("All fish (n = ", n_distinct(tissue_df$fish_id), ")"),
+      "Without outliers" ~ paste0("Outliers removed (n = ",
+                                  n_distinct(tissue_df_no_outliers$fish_id), ")"))
+  ) |>
+  select(analysis, df, MSE, F, ges, p.value) |>
+  gt() |>
+  cols_label(analysis = "Analysis",
+             df = "df (effect, error)",
+             ges = html("&eta;<sup>2</sup><sub>G</sub>"),
+             p.value = "p") |>
+  tab_header(title = "Table 4.9. Repeated-measures ANOVA of ln Se by tissue, with and without outlying fish",
+             subtitle = "Greenhouse–Geisser corrected; within-subject factor: tissue (3 levels)") |>
+  tab_footnote("Outliers: fish with any tissue value beyond 1.5 × IQR of ln Se for that tissue; All three tissues removed for outlying fish_ids") |>
+  tab_options(table.font.size = 12)
 
+tissue_omnibus_table
+
+# pairwise sensitivity
 sensitivity_pairs <- bind_rows(
   emmeans::emmeans(within_tissue_aov, ~ tissue) |>
     pairs(adjust = "tukey") |>
@@ -474,12 +543,243 @@ sensitivity_pairs <- bind_rows(
 
 sensitivity_pairs |>
   arrange(contrast, analysis)
+
+sensitivity_pairs_table <- sensitivity_pairs |>
+  mutate(
+    contrast = as.character(contrast),
+    flip     = contrast %in% c("Muscle - Liver", "Muscle - Egg"),
+    # flip direction so ratios are > 1 (higher tissue / lower tissue)
+    estimate_f = if_else(flip, -estimate, estimate),
+    lcl_f      = if_else(flip, -upper.CL, lower.CL),
+    ucl_f      = if_else(flip, -lower.CL, upper.CL),
+    contrast   = case_match(contrast,
+                            "Muscle - Liver" ~ "Liver / Muscle",
+                            "Muscle - Egg"   ~ "Egg / Muscle",
+                            "Liver - Egg"    ~ "Liver / Egg"),
+    ratio     = exp(estimate_f),
+    ratio_lcl = exp(lcl_f),
+    ratio_ucl = exp(ucl_f),
+    analysis  = case_match(analysis,
+      "All fish"         ~ paste0("All fish (n = ", n_distinct(tissue_df$fish_id), ")"),
+      "Without outliers" ~ paste0("Outliers removed (n = ",
+                                  n_distinct(tissue_df_no_outliers$fish_id), ")"))
+  ) |>
+  arrange(factor(contrast, levels = c("Liver / Muscle", "Egg / Muscle", "Liver / Egg")),
+          analysis) |>
+  select(contrast, analysis, estimate_f, SE, ratio, ratio_lcl, ratio_ucl, p.value) |>
+  gt(groupname_col = "contrast") |>
+  cols_label(analysis = "Analysis",
+             estimate_f = "Δ ln Se",
+             SE = "SE",
+             ratio = "Ratio",
+             ratio_lcl = "95% CI",
+             p.value = "p (Tukey)") |>
+  cols_merge(columns = c(ratio_lcl, ratio_ucl), pattern = "{1}–{2}") |>
+  fmt_number(columns = c(estimate_f, SE), decimals = 2) |>
+  fmt_number(columns = c(ratio, ratio_lcl, ratio_ucl), decimals = 2) |>
+  fmt_number(columns = p.value, decimals = 3) |>
+  sub_small_vals(columns = p.value, threshold = 0.001) |>
+  tab_spanner(label = "Log scale", columns = c(estimate_f, SE)) |>
+  tab_spanner(label = "Ratio of geometric means", columns = c(ratio, ratio_lcl)) |>
+  tab_header(title = "Table 4.9b. Pairwise comparisons of Se among tissues, with and without outlying fish",
+             subtitle = "Estimated marginal means from the repeated-measures ANOVA on ln Se") |>
+  tab_footnote("Ratio = exp(Δ ln Se). CIs and p-values are Tukey-adjusted.") |>
+  tab_options(table.font.size = 12)
+
+sensitivity_pairs_table
 ```
-The tissue effect remained statistically significant after excluding six fish flagged by the within-tissue outlier screen (full dataset: GG-corrected F(1.58, 83.72) = 1402.63, p < .001; sensitivity dataset: F(1.68, 78.94) = 1569.81, p < .001). Pairwise estimates changed little, and the ordering of tissue differences (Liver > Egg > Muscle) was unchanged. Generalized η² increased from .774 to .919, indicating that the omnibus effect-size estimate was more sensitive to exclusion than the estimated pairwise differences. The full dataset was retained for the primary analysis. Exclusion improved the visual normality diagnostics (Compare QQ plots) but produced little change in estimated tissue differences. All Tukey-adjusted pairwise comparisons remained statistically significant, with Se concentrations highest in liver, followed by egg and muscle. The full dataset was therefore retained for the primary analysis.
 
-#OPTIONAL: Trophic
 
-```{r OPTIONAL: Trophic Wrangle, include = FALSE}
+```{r Tissue Friedman sensitivity, include = F}
+tissue_friedman <- tissue_df |>
+  friedman_test(log_se ~ tissue | fish_id)
+
+tissue_friedman
+
+tissue_df |>
+  friedman_effsize(log_se ~ tissue | fish_id)   # Kendall's W
+
+# Post hoc: paired Wilcoxon signed-rank, Holm-adjusted
+# (rstatix pairs by row order within groups, so sort by fish first)
+tissue_wilcox <- tissue_df |>
+  arrange(tissue, fish_id) |>
+  wilcox_test(log_se ~ tissue, paired = TRUE, p.adjust.method = "holm")
+tissue_wilcox
+
+tissue_wilc_tbl <- tissue_wilcox |>
+  mutate(contrast = paste(group1, "vs", group2)) |>
+  select(contrast, n1, statistic, p, p.adj) |>
+  gt() |>
+  cols_label(contrast = "Contrast", n1 = "n pairs", statistic = "V", p = "p", p.adj = "p (Holm)") |>
+  fmt_number(columns = statistic, decimals = 0) |>
+  fmt_number(columns = c(p, p.adj), decimals = 3) |>
+  sub_small_vals(columns = c(p, p.adj), threshold = 0.001) |>
+  tab_header(title = "Table 4.10. Paired Wilcoxon signed-rank tests between tissues") |>
+  tab_options(table.font.size = 12)
+
+```
+
+
+```{r SG inline code calls and formatted tables, include=F}
+# INLINE: Omnibus RM-ANOVA (numeric anova tables)
+aov_none  <- anova(within_tissue_aov, correction = "none", es = "ges")
+aov_gg    <- anova(within_tissue_aov, correction = "GG",   es = "ges")
+aov_hf    <- anova(within_tissue_aov, correction = "HF",   es = "ges")
+aov_gg_no <- anova(within_tissue_aov_no_outliers, correction = "GG", es = "ges")
+
+
+# INLINE: Sphericity
+sph_summ  <- summary(within_tissue_aov)
+mauchly_W <- sph_summ$sphericity.tests[1, "Test statistic"]
+mauchly_p <- sph_summ$sphericity.tests[1, "p-value"]
+gg_eps    <- sph_summ$pval.adjustments[1, "GG eps"]
+hf_eps    <- sph_summ$pval.adjustments[1, "HF eps"]
+
+# Omnibus anova results table
+
+omnibus_anova <- bind_rows(
+  as.data.frame(afex::nice(within_tissue_aov, correction = "none", es = "ges",
+                           sig_symbols = rep("", 4))) |>
+    mutate(Correction = "None (sphericity assumed)"),
+  as.data.frame(afex::nice(within_tissue_aov, correction = "GG", es = "ges",
+                           sig_symbols = rep("", 4))) |>
+    mutate(Correction = "Greenhouse–Geisser"),
+  as.data.frame(afex::nice(within_tissue_aov, correction = "HF", es = "ges",
+                           sig_symbols = rep("", 4))) |>
+    mutate(Correction = "Huynh–Feldt")
+) |>
+  select(Correction, df, MSE, F, ges, p.value)
+
+omnibus_anova <- omnibus_anova |>
+  gt() |>
+  cols_label(df = "df (effect, error)", ges = html("&eta;<sup>2</sup><sub>G</sub>"),
+             p.value = "p") |>
+  tab_header(title = "Table 4.2. Repeated-measures ANOVA of ln Se by tissue",
+             subtitle = paste0("n = ", n_fish, " fish; within-subject factor: tissue (3 levels)")) |>
+  tab_footnote(paste0("Mauchly's W = ", round(mauchly_W, 3),
+                      ", p = ", signif(mauchly_p, 2),
+                      "; Greenhouse–Geisser ε = ", round(gg_eps, 3),
+                      "; Huynh–Feldt ε = ", round(hf_eps, 3), ".")) |>
+  tab_options(table.font.size = 12)
+
+# Emmeans, back-transformed to geometric means
+emm_df <- emmeans(within_tissue_aov, ~ tissue) |>
+  summary() |>
+  as.data.frame() |>
+  mutate(gm = exp(emmean), gm_lcl = exp(lower.CL), gm_ucl = exp(upper.CL))
+gm <- setNames(emm_df$gm, as.character(emm_df$tissue))
+
+emm_df <- emm_df |>
+  select(tissue, gm, gm_lcl, gm_ucl) |>
+  gt() |>
+  cols_label(tissue = "Tissue", gm = "Geometric mean", gm_lcl = "Lower 95% CI", gm_ucl = "Upper 95% CI") |>
+  fmt_number(columns = c(gm, gm_lcl, gm_ucl), decimals = 1) |>
+  tab_header(title = "Table 4.4 Estimated geometric-mean Se by tissue (mg/kg dw)",
+             subtitle = "Back-transformed estimated marginal means from the RM-ANOVA") |>
+  tab_options(table.font.size = 12)
+
+# ---- Pairwise contrasts (reverse = TRUE gives Liver-Muscle, Egg-Muscle, Egg-Liver) ----
+get_pairs <- function(mod, label) {
+  emmeans(mod, ~ tissue) |>
+    pairs(adjust = "tukey", reverse = TRUE) |>
+    summary(infer = c(TRUE, TRUE)) |>
+    as.data.frame() |>
+    mutate(analysis  = label,
+           contrast  = as.character(contrast),
+           ratio     = exp(estimate),
+           ratio_lcl = exp(lower.CL),
+           ratio_ucl = exp(upper.CL))
+}
+pairs_df    <- get_pairs(within_tissue_aov, "All fish")
+pairs_no_df <- get_pairs(within_tissue_aov_no_outliers, "Outliers removed")
+ratio <- setNames(pairs_df$ratio, pairs_df$contrast)
+
+
+pairs_table <- pairs_df |>
+  mutate(contrast = str_replace(contrast, " - ", " / ")) |>
+  select(contrast, estimate, SE, df, t.ratio, ratio, ratio_lcl, ratio_ucl, p.value) |>
+  gt() |>
+  cols_label(contrast = "Contrast", estimate = "Δ ln Se", SE = "SE", df = "df",
+             t.ratio = "t", ratio = "Ratio", ratio_lcl = "Lower 95% CI",
+             ratio_ucl = "Upper 95% CI", p.value = "p (Tukey)") |>
+  cols_merge(columns = c(ratio_lcl, ratio_ucl), pattern = "{1}–{2}") |>
+  cols_label(ratio_lcl = "95% CI (ratio)") |>
+  fmt_number(columns = c(estimate, SE, t.ratio), decimals = 2) |>
+  fmt_number(columns = df, decimals = 0) |>
+  fmt_number(columns = c(ratio, ratio_lcl, ratio_ucl), decimals = 2) |>
+  fmt_number(columns = p.value, decimals = 3) |>
+  sub_small_vals(columns = p.value, threshold = 0.001) |>
+  tab_spanner(label = "Log scale", columns = c(estimate, SE, df, t.ratio)) |>
+  tab_spanner(label = "Ratio of geometric means", columns = c(ratio, ratio_lcl)) |>
+  tab_header(title = "Table 4.3. Pairwise comparisons of Se among tissues") |>
+  tab_footnote("Ratio = exp(Δ ln Se). CIs and p-values are Tukey-adjusted.") |>
+  tab_options(table.font.size = 12)
+
+# Normality
+tissue_sw <- tissue_df |> group_by(tissue) |> shapiro_test(log_se)
+sw_W <- setNames(tissue_sw$statistic, as.character(tissue_sw$tissue))
+sw_p <- setNames(tissue_sw$p,         as.character(tissue_sw$tissue))
+diff_W <- setNames(difference_normality$W,       difference_normality$comparison)
+diff_p <- setNames(difference_normality$p_value, difference_normality$comparison)
+
+
+# Site/Season interaction check
+tissue_diff_site <- tissue_differences |>
+  left_join(distinct(tissue_df, fish_id, site_id, season_id), by = "fish_id")
+
+tiss_site_box <- ggplot(tissue_diff_site, aes(site_id, difference)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.6) +
+  geom_jitter(width = 0.1, alpha = 0.6) +
+  facet_wrap(~ comparison, scales = "free_y") +
+  scale_x_discrete(guide = guide_axis(angle = 45)) +
+  labs(x = "Site", y = "Within-fish difference in ln Se")
+
+site_aov <- afex::aov_ez(id = "fish_id", dv = "log_se", data = tissue_df,
+                         within = "tissue", between = "site_id")
+site_aov_gg <- anova(site_aov, correction = "GG", es = "ges")
+site_aov_gg
+n_per_site <- count(distinct(tissue_df, fish_id, site_id), site_id)
+n_per_site
+
+site_aov_tab <- as.data.frame(afex::nice(site_aov, correction = "GG", es = "ges",
+                                         sig_symbols = rep("", 4))) |>
+  mutate(Effect = dplyr::recode(Effect,
+                         "site_id"        = "Site",
+                         "tissue"         = "Tissue",
+                         "site_id:tissue" = "Site × Tissue")) |>
+  select(Effect, df, MSE, F, ges, p.value)
+
+site_aov_table <- site_aov_tab |>
+  gt() |>
+  cols_label(df = "df (effect, error)",
+             ges = html("&eta;<sup>2</sup><sub>G</sub>"),
+             p.value = "p") |>
+  tab_header(title = "Table 4.7. Mixed ANOVA of ln Se with site as a between-subject factor",
+             subtitle = paste0("n = ", n_fish, " fish from ", n_sites,
+                               " sites; within-subject factor: tissue (3 levels)")) |>
+  tab_footnote("Greenhouse–Geisser correction applied to within-subject terms (Tissue, Site × Tissue).") |>
+  tab_options(table.font.size = 12)
+
+site_aov_table
+
+# ---- Outlier sensitivity ----
+n_out_fish <- n_distinct(tissue_outliers$fish_id)
+n_fish_no  <- n_distinct(tissue_df_no_outliers$fish_id)
+
+# ---- Friedman ----
+tissue_kendall <- tissue_df |> friedman_effsize(log_se ~ tissue | fish_id)
+
+# ---- Confounding / data-quality checks ----
+lab_tab <- tissue_df |>
+  count(tissue, analytical_laboratory) |>
+  pivot_wider(names_from = analytical_laboratory, values_from = n, values_fill = 0)
+n_liver_est <- tissue_df |>
+  filter(tissue == "Liver", str_detect(tolower(sample_dry_wt_method), "estim")) |>
+  nrow()
+```
+
+
+```{r SCRAPPED: Trophic Wrangle, include = FALSE}
 #Importing Species Dictionary
 sp_dict <- read_excel("Data/Raw/USGS_All_Data_Tables.xlsx",
     sheet = "Table3_Species-Dictionary",
@@ -544,12 +844,12 @@ trophic_df |>
   filter(is.na(trophic_level)) |> 
   count(species_id, aggregation) #missing values - SED, n = 27
 
-#write_csv(trophic_df, "trophic_df.csv")
+#THIS SECTION WAS SCRAPPED FOR TIME/BREVITY
 
 ```
 
 
-```{r Trophic Descriptive, include = FALSE}
+```{r SCRAPPED: Trophic Descriptive, include = FALSE}
 troph_se_df <- trophic_df %>%
   filter(!is.na(trophic_level), !is.na(result_value_mg_kg)) %>%
   mutate(
@@ -577,9 +877,12 @@ log_trophic_summary <- bind_rows(
     mutate(trophic_level = "All trophic levels (pooled)"))
 
 log_trophic_summary
+
+#THIS SECTION WAS SCRAPPED FOR TIME/BREVITY
+
 ```
 
-```{r Trophic Plots, include = FALSE}
+```{r SCRAPPED: Trophic Plots, include = FALSE}
 trophic_log_box <- ggplot(troph_se_df, aes(trophic_level, log_se)) +
   geom_boxplot(width = .4, outlier.shape = NA, alpha = .6) +
   geom_jitter(width = .06, alpha = .6) +
@@ -625,6 +928,9 @@ anova(m_add, m_int)
 
 emmeans(m_int, ~ trophic_level | sample_matrix, type = "response")
 pairs(emmeans(m_int, ~ trophic_level | sample_matrix), type = "response")
+
+#THIS SECTION WAS SCRAPPED FOR TIME/BREVITY
+
 ```
 
 
